@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design Taste by ArchibongHQ — Operate tokens.
+ * House ink ramp + amber accent #FFB800. One accent, a few percent of the
+ * screen: primary buttons, active tab, landed-cost figure, route line.
+ * Amber #FFB800 as text on white is 1.9:1 and is never used; accent text is
+ * #92400E on light (7.1:1) and #FFB800 on dark (8.4:1). Dark text #111827
+ * on the amber fill is 10.2:1 in both modes.
+ */
+:root {
+  --page: #f5f7fa;
+  --card: #ffffff;
+  --raised: #eceff4;
+  --line: rgb(17 24 39 / 0.12);
+  --ink: #111827;
+  --secondary: #4b5565;
+  --muted: #5f6b7a;
+  --accent-soft: rgb(255 184 0 / 0.1);
+  --accent-text: #92400e;
+  --good: #15803d;
+  --bad: #dc2626;
+  --link: #1d4ed8;
+}
+
+.dark {
+  --page: #0b1120;
+  --card: #111827;
+  --raised: #1a2233;
+  --line: rgb(238 240 245 / 0.12);
+  --ink: #eef0f5;
+  --secondary: #a3a9b8;
+  --muted: #9aa4b2;
+  --accent-soft: rgb(255 184 0 / 0.12);
+  --accent-text: #ffb800;
+  --good: #22c55e;
+  --bad: #f87171;
+  --link: #7ab8f5;
+}
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --color-accent: #ffb800;
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-link: var(--link);
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Named transitions only — background/border/colour/opacity, 150ms ease.
+   No `transition: all` anywhere. Hover is colour-only, so touch is unaffected. */
+button,
+a,
+input,
+select,
+textarea {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+input[type="range"] {
+  accent-color: #ffb800;
+}
+
+input[type="checkbox"] {
+  accent-color: #ffb800;
+}
+
+:focus-visible {
+  outline: 2px solid #ffb800;
+  outline-offset: 2px;
+}
+
+/* Value-change flash: the one animation. The landed-cost figure flashes
+   150ms on recompute — opacity only, ease-out. */
+@keyframes value-flash {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.value-flash {
+  animation: value-flash 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

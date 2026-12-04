@@ -1,0 +1,171 @@
+import { acChargeHours, dcChargeHours10To80, effectiveAcKw } from '../engine/charging'
+import { clearanceLabel, nigeriaPlanningRange, type EvModel } from '../engine/selection'
+import { fmtHours, fmtKm, fmtNgn, fmtNgnM } from '../lib/format'
+
+export interface CarDetailProps {
+  model: EvModel
+  onBack: () => void
+  onUseInCalculator: () => void
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-4 border-b border-line py-1.5 text-sm last:border-0 ">
+      <dt className="text-muted">{label}</dt>
+    <dd className="text-right font-medium">{value}</dd>
+</div>
+)
+}
+
+export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetailProps) {
+  const nigeriaPrice =
+  model.nigeriaPriceNgnLow !== null
+  ? `${fmtNgnM(model.nigeriaPriceNgnLow)} – ${fmtNgnM(model.nigeriaPriceNgnHigh ?? model.nigeriaPriceNgnLow)}`
+  : null
+  const chinaNgn =
+  model.chinaPriceUsd !== null ? fmtNgnM(model.chinaPriceUsd * model.fxUsdNgn) : null
+  const acHours =
+  model.acChargeKw !== null ? fmtHours(acChargeHours(model.batteryGrossKwh, 7, model.onBoardChargerKw)) : '—'
+
+  return (
+    <div className="space-y-4">
+      <button type="button" onClick={onBack} className="text-sm font-medium text-link hover:underline ">
+        ← Back to the shortlist
+      </button>
+      <div>
+        <h2 className="text-base font-semibold">
+          {model.brand} {model.model} {model.trim}
+        </h2>
+        <p className="text-sm text-muted">
+          {model.modelYearFrom}
+          {model.modelYearTo ? `–${model.modelYearTo}` : '–present'} · {model.bodyType} · {model.seats} seats ·{' '}
+          {model.powertrain} · {model.drive} · {model.voltageClass}
+        </p>
+        <p className="mt-2">{model.nigeriaVerdict}</p>
+        {model.nigeriaFlags.length > 0 && (
+            <ul className="mt-2 space-y-1 text-sm text-amber-800 dark:text-amber-300">
+              {model.nigeriaFlags.map((f) => (
+                    <li key={f}>Flag: {f}</li>
+                  ))}
+            </ul>
+          )}
+      </div>
+
+      <section className="rounded-xl border border-line bg-card p-4 ">
+        <h3 className="font-semibold">Range — cycles never mixed</h3>
+        <dl className="mt-2">
+        <Row label={`Quoted range (${model.rangeCycle})`} value={fmtKm(model.rangeKm)} />
+        <Row
+          label="WLTP estimate"
+          value={model.rangeWltpEstKm !== null ? fmtKm(model.rangeWltpEstKm) : model.rangeCycle === 'WLTP' ? fmtKm(model.rangeKm) : 'Not verified'}
+        />
+        <Row label="Nigeria planning range — mixed use" value={`${fmtKm(nigeriaPlanningRange(model, 'mixed'))} (WLTP × 0.85, model)`} />
+        <Row label="Nigeria planning range — motorway" value={`${fmtKm(nigeriaPlanningRange(model, 'motorway'))} (WLTP × 0.72, model)`} />
+        <Row
+          label="Consumption"
+          value={model.consumptionKwhPer100Km !== null ? `${model.consumptionKwhPer100Km} kWh/100 km (${model.rangeCycle})` : 'Not verified'}
+        />
+      </dl>
+      <p className="mt-2 text-xs text-muted">
+        CLTC is the most optimistic cycle, WLTP the export figure, EPA the most conservative. The Nigeria
+        planning range is a labelled model, not a measurement — no Nigeria real-world range dataset exists.
+      </p>
+    </section>
+
+    <section className="rounded-xl border border-line bg-card p-4 ">
+      <h3 className="font-semibold">Battery &amp; performance</h3>
+      <dl className="mt-2">
+      <Row label="Battery" value={`${model.batteryGrossKwh} kWh ${model.batteryChemistry}${model.batteryUsableKwh !== null && model.batteryUsableKwh !== model.batteryGrossKwh ? ` (${model.batteryUsableKwh} usable)` : ''}`} />
+      <Row label="Warranty" value={model.batteryWarranty} />
+      <Row label="Motor" value={`${model.motorKw} kW${model.torqueNm !== null ? ` · ${model.torqueNm} N·m` : ''}`} />
+      <Row label="0–100 km/h" value={model.accel0To100S !== null ? `${model.accel0To100S} s` : 'Not verified'} />
+      <Row label="Top speed" value={model.topSpeedKmh !== null ? `${model.topSpeedKmh} km/h` : 'Not verified'} />
+      <Row label="Ground clearance" value={clearanceLabel(model)} />
+      <Row label="Size (L × W × H)" value={`${model.lengthMm} × ${model.widthMm} × ${model.heightMm} mm`} />
+      <Row label="Boot / frunk" value={`${model.bootLitres !== null ? `${model.bootLitres} L` : 'Not verified'}${model.frunkLitres !== null ? ` / ${model.frunkLitres} L` : ''}`} />
+      <Row label="Heat pump" value={model.heatPump === null ? 'Not verified' : model.heatPump ? 'Yes' : 'No'} />
+      <Row label="Euro NCAP" value={model.euroNcapStars !== null ? `${model.euroNcapStars} stars` : 'Not verified'} />
+    </dl>
+    <p className="mt-2 text-xs text-muted">
+      {model.batteryChemistry === 'LFP'
+        ? 'LFP tolerates daily 100% charging and Nigerian heat better than NMC; calibrate weekly.'
+        : 'NMC / NCA: keep at 70–80% for daily use in heat; 100% regularly degrades the pack ~20–30% faster.'}{' '}
+      Average degradation across fleets is ~2.3%/yr.
+    </p>
+  </section>
+
+  <section className="rounded-xl border border-line bg-card p-4 ">
+    <h3 className="font-semibold">Charging — the connector is the whole story</h3>
+    <dl className="mt-2">
+    <Row label="China-spec connectors" value={`${model.connectorAcChina} AC · ${model.connectorDcChina} DC`} />
+    <Row label="Export connectors" value={`${model.connectorAcExport} AC · ${model.connectorDcExport} DC`} />
+    <Row label="On-board charger (AC cap)" value={model.onBoardChargerKw !== null ? `${model.onBoardChargerKw} kW` : 'Not verified — confirm on the exact car'} />
+    <Row label="Effective AC power on a 7 kW wallbox" value={model.onBoardChargerKw !== null ? `${effectiveAcKw(7, model.onBoardChargerKw)} kW` : '—'} />
+    <Row label="0–100% on 7 kW at home" value={acHours} />
+    <Row label="DC peak" value={model.dcChargePeakKw !== null ? `${model.dcChargePeakKw} kW (theoretical in Nigeria)` : 'Not verified'} />
+    <Row label="10–80% DC" value={model.dc10To80Min !== null ? `${model.dc10To80Min} min (at peak power)` : 'Not verified'} />
+    <Row
+      label="10–80% on Nigeria's fastest public DC (60 kW)"
+      value={fmtHours(dcChargeHours10To80(model.batteryGrossKwh, 60))}
+    />
+    <Row label="Vehicle-to-load" value={model.v2lKw !== null ? `${model.v2lKw} kW` : 'No'} />
+  </dl>
+  <p className="mt-2 text-xs text-muted">
+    China-spec cars are GB/T. A Type 2 → GB/T AC adapter (~7 kW) exists and works. No official approval
+    was found for any CCS2 → GB/T DC adapter — DC adapters are carmaker-confirmed only; never buy one on
+    a seller's word. Best practice: ship a GB/T-native wallbox with the car.
+  </p>
+</section>
+
+<section className="rounded-xl border border-line bg-card p-4 ">
+  <h3 className="font-semibold">Software scorecard</h3>
+  <dl className="mt-2">
+  <Row label="Native English (China-spec)" value={model.englishNative === 'yes' ? 'Yes' : model.englishNative === 'no' ? 'No' : model.englishNative === 'export-only' ? 'Export spec only' : 'Partial'} />
+  <Row label="English note" value={model.englishNote} />
+  <Row label="Workaround" value={model.englishWorkaround} />
+  <Row label="CarPlay / Android Auto" value={model.carplayAndroidAuto} />
+  <Row label="Phone app needs a Chinese number" value={model.appNeedsChineseNumber ? 'Yes' : 'No'} />
+  <Row label="Master-account transfer in China" value={model.appTransferRequiredInChina ? 'Required — before the car leaves China' : 'Not required'} />
+</dl>
+<p className="mt-2 text-xs text-muted">
+  Confirm English on the exact unit, in writing. Workarounds can be reset by an over-the-air update.
+    Free public Chinese-number inboxes almost never receive OTPs — use a paid private virtual number.
+</p>
+</section>
+
+<section className="rounded-xl border border-line bg-card p-4 ">
+  <h3 className="font-semibold">Prices — with source and date, never a quote</h3>
+  <dl className="mt-2">
+  <Row
+    label="China price"
+    value={
+      model.chinaPriceCny !== null
+      ? `¥${model.chinaPriceCny.toLocaleString('en-US')} (${chinaNgn ?? '—'})`
+      : 'Not verified'
+    }
+  />
+  <Row label="China price source" value={`${model.chinaPriceSource} · ${model.chinaPriceDate}`} />
+  <Row label="Nigeria guide price" value={nigeriaPrice ?? 'Not published — use the landed-cost calculator'} />
+  <Row label="Nigeria price source" value={`${model.nigeriaPriceSource} · ${model.nigeriaPriceDate}`} />
+  <Row label="FX used" value={`₦${model.fxUsdNgn.toLocaleString('en-NG')}/$ · ${model.fxDate}`} />
+  <Row label="Confidence" value={model.confidence.replace('-', ' ')} />
+  <Row label="Support in Nigeria" value={model.dealerSupportNigeria} />
+</dl>
+{model.chinaPriceUsd !== null && (
+    <p className="mt-2 text-xs text-muted">
+      China list price in naira: {fmtNgn(model.chinaPriceUsd * model.fxUsdNgn)} — list price only,
+      excluding shipping, insurance, duty, port / clearing, registration and dealer margin.
+    </p>
+  )}
+</section>
+
+<button
+  type="button"
+  onClick={onUseInCalculator}
+  className="min-h-11 w-full rounded-lg bg-accent px-4 py-2.5 font-medium text-[#111827] hover:brightness-95"
+  >
+Work out the landed cost for this car →
+</button>
+</div>
+)
+}
