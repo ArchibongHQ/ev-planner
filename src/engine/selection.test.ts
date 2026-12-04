@@ -17,11 +17,14 @@ describe('selection engine (plan §1.5, §4)', () => {
     expect(defaults.map((d) => d.model.id)).not.toContain('xiaomi-yu7-std')
     // YU7 is a BEV watchlist row: it appears only in the full catalogue
     // with the watchlist included.
+    // Pro and Max are watchlist-only, so the no-watchlist count is unchanged.
     const fullNoWatchlist = filterModels(all, { showAll: true, powertrain: 'BEV' })
     expect(fullNoWatchlist).toHaveLength(31)
     const fullWithWatchlist = filterModels(all, { showAll: true, powertrain: 'BEV', includeWatchlist: true })
-    expect(fullWithWatchlist).toHaveLength(32)
+    expect(fullWithWatchlist).toHaveLength(34)
     expect(fullWithWatchlist.map((d) => d.model.id)).toContain('xiaomi-yu7-std')
+    expect(fullWithWatchlist.map((d) => d.model.id)).toContain('xiaomi-yu7-pro')
+    expect(fullWithWatchlist.map((d) => d.model.id)).toContain('xiaomi-yu7-max')
   })
 
   it('native-English-only excludes Deepal China-spec', () => {

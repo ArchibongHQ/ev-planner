@@ -114,7 +114,7 @@ export default function App() {
         </div>
         <div className="border-t border-line">
           <p className="mx-auto max-w-6xl overflow-x-auto whitespace-nowrap px-6 py-2 font-mono text-xs tabular-nums text-secondary">
-            33 cars · 12 shortlist · FX ₦1,384.06/$ · Prices checked 4 Dec 2026 · G6 landed ₦44.27m–₦56.75m
+            35 cars · 12 shortlist · FX ₦1,384.06/$ · Prices checked 4 Dec 2026 · G6 landed ₦44.27m–₦56.75m
           </p>
         </div>
         <nav className="no-print mx-auto flex max-w-6xl gap-1 overflow-x-auto px-6 pb-3">

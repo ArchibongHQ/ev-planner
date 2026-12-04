@@ -8,7 +8,7 @@ account, no tracking; all maths runs on your device.
 
 ## What it does
 
-- **Select a car** — 12-model default shortlist (33 cars in the full catalogue,
+- **Select a car** — 12-model default shortlist (35 cars in the full catalogue,
   all brands including Tesla), filtered by budget, seats, body, clearance,
   range, English and powertrain. BEVs are ranked with BEVs only; hybrids and
   range-extenders are a separate filter. Compare up to 3 cars side by side.

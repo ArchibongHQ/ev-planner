@@ -119,7 +119,7 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
       checked={criteria.showAll ?? false}
       onChange={(e) => set({ showAll: e.target.checked })}
   />
-    Show full catalogue (33 cars)
+    Show full catalogue (35 cars)
   </label>
   <label className="flex min-h-11 items-center gap-2 text-sm">
     <input

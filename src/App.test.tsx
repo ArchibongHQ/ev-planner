@@ -99,7 +99,7 @@ describe('EV Planner app', () => {
       })
 
     it('shows the telemetry strip with the G6 landed range on screen one', () => {
-        expect(container.textContent).toContain('33 cars')
+        expect(container.textContent).toContain('35 cars')
         expect(container.textContent).toContain('12 shortlist')
         expect(container.textContent).toContain('FX ₦1,384.06/$')
         expect(container.textContent).toContain('G6 landed ₦44.27m–₦56.75m')
