@@ -24,6 +24,21 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
   const result = useMemo(() => computeLandedCost(input), [input])
   const isG6Example = model.id === 'xpeng-g6-685' && purchaseUsd === 26550 && freightUsd === 1350 && fx === 1384.06
 
+  // Sensitivity, one variable at a time (features G1): only the FX rate
+  // moves; purchase price and freight stay fixed. A 30–55-day transit can
+  // move the naira materially, so the buyer sees how fragile the total is.
+  const sensitivity = useMemo(() => {
+    if (!hasPurchasePrice) return null
+    return ([0.9, 1, 1.1] as const).map((mult) => {
+      const r = computeLandedCost({
+        purchaseUsd,
+        freightUsd,
+        fxUsdNgn: fx * mult,
+      })
+      return { mult, fx: fx * mult, aNgn: r.scenarios[0].landedNgn, bNgn: r.scenarios[1].landedNgn }
+    })
+  }, [hasPurchasePrice, purchaseUsd, freightUsd, fx])
+
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-500/40 dark:bg-amber-950/40">
@@ -35,6 +50,7 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
         apply for an IDEC <em>before</em> shipping, or the exemption cannot help you.
       </div>
 
+      <h2 className="font-semibold">1. Car and price</h2>
       <div className="grid gap-3 rounded-xl border border-line bg-card p-4 sm:grid-cols-3 ">
         <label className="block text-sm">
           <span className="font-medium">Car</span>
@@ -82,6 +98,7 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
 
     {hasPurchasePrice ? (
       <>
+    <h2 className="font-semibold">2. Freight and insurance</h2>
     <div className="rounded-xl border border-line bg-card p-4 ">
       <label className="block text-sm font-medium">
         Freight (USD): {fmtUsd(freightUsd)}
@@ -108,6 +125,7 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
   )}
 </div>
 
+<h2 className="font-semibold">3. Duty scenarios — all four, no default highlighted</h2>
 <div className="grid gap-3 lg:grid-cols-2">
   {result.scenarios.map((s) => (
         <article key={s.id} className="rounded-xl border border-line bg-card p-4 ">
@@ -128,6 +146,37 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
 </article>
 ))}
 </div>
+
+{sensitivity !== null && (
+  <div className="rounded-xl border border-line bg-card p-4 ">
+    <h2 className="font-semibold">4. Sensitivity — what a 10% naira move does</h2>
+    <table className="mt-3 w-full text-sm">
+      <thead>
+        <tr className="border-b text-left text-muted">
+          <th className="py-1">FX (₦ per $)</th>
+          <th className="py-1 text-right">Scenario A landed</th>
+          <th className="py-1 text-right">Scenario B landed</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sensitivity.map((row) => (
+          <tr key={row.mult} className="border-b border-line last:border-0">
+            <td className="py-1.5">
+              ₦{row.fx.toLocaleString('en-NG', { maximumFractionDigits: 2 })}/$
+              {row.mult === 1 ? ' — current' : row.mult < 1 ? ' — naira 10% stronger' : ' — naira 10% weaker'}
+            </td>
+            <td className="py-1.5 text-right font-medium">{fmtNgnM(row.aNgn)}</td>
+            <td className="py-1.5 text-right font-medium">{fmtNgnM(row.bNgn)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p className="mt-2 text-xs text-muted">
+      One variable at a time: only the FX rate moves; purchase price and freight stay fixed.
+      A 30–55-day transit can move the naira materially — the landed total is fragile to it.
+    </p>
+  </div>
+)}
 
 <div className="rounded-xl border border-accent/30 bg-accent-soft p-4 ">
   <h3 className="font-semibold text-ink ">The IDEC swing</h3>
