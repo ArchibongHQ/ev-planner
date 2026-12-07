@@ -9,6 +9,7 @@ import {
   type SelectionCriteria,
 } from '../engine/selection'
 import { fmtNgnM, fmtKm } from '../lib/format'
+import BrandTile from './BrandTile'
 
 export interface SelectorProps {
   models: EvModel[]
@@ -156,14 +157,17 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
             className="rounded-xl border border-line bg-card p-4 "
             >
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <h3 className="font-semibold">
-                {model.brand} {model.model} <span className="font-normal text-muted">{model.trim}</span>
-              </h3>
-              <p className="text-xs text-muted">
-                {model.modelYearFrom} · {model.bodyType} · {model.seats} seats · {model.powertrain} ·{' '}
-                {model.drive}
-              </p>
+            <div className="flex items-start gap-3">
+              <BrandTile brand={model.brand} />
+              <div>
+                <h3 className="font-semibold">
+                  {model.brand} {model.model} <span className="font-normal text-muted">{model.trim}</span>
+                </h3>
+                <p className="text-xs text-muted">
+                  {model.modelYearFrom} · {model.bodyType} · {model.seats} seats · {model.powertrain} ·{' '}
+                  {model.drive}
+                </p>
+              </div>
             </div>
             {model.watchlist && (
                 <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900 dark:text-amber-200">

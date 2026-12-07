@@ -1,6 +1,7 @@
 import { acChargeHours, dcChargeHours10To80, effectiveAcKw } from '../engine/charging'
 import { clearanceLabel, nigeriaPlanningRange, type EvModel } from '../engine/selection'
 import { fmtHours, fmtKm, fmtNgn, fmtNgnM } from '../lib/format'
+import BrandTile from './BrandTile'
 
 export interface CarDetailProps {
   model: EvModel
@@ -32,11 +33,13 @@ export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetai
       <button type="button" onClick={onBack} className="text-sm font-medium text-link hover:underline ">
         ← Back to the shortlist
       </button>
-      <div>
-        <h2 className="text-base font-semibold">
-          {model.brand} {model.model} {model.trim}
-        </h2>
-        <p className="text-sm text-muted">
+      <div className="flex items-start gap-3">
+        <BrandTile brand={model.brand} />
+        <div>
+          <h2 className="text-lg font-semibold">
+            {model.brand} {model.model} {model.trim}
+          </h2>
+          <p className="text-sm text-muted">
           {model.modelYearFrom}
           {model.modelYearTo ? `–${model.modelYearTo}` : '–present'} · {model.bodyType} · {model.seats} seats ·{' '}
           {model.powertrain} · {model.drive} · {model.voltageClass}
@@ -49,6 +52,7 @@ export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetai
                   ))}
             </ul>
           )}
+        </div>
       </div>
 
       <section className="rounded-xl border border-line bg-card p-4 ">
