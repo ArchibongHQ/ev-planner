@@ -19,6 +19,11 @@ export function fmtKwh(n: number): string {
   return `${n.toFixed(1)} kWh`
 }
 
+/** First two letters of a brand, for the text-monogram tile (audit #28). */
+export function brandInitials(brand: string): string {
+  return brand.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase()
+}
+
 export function fmtHours(n: number): string {
   if (!Number.isFinite(n)) return '—'
   if (n < 1) return `${Math.round(n * 60)} min`

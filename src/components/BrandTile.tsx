@@ -1,13 +1,11 @@
+import { brandInitials } from '../lib/format'
+
 /**
  * Brand-initial tile — the per-car visual anchor (audit #28).
  * Text monogram only: the first two letters of the brand, in a consistent
  * 44×44 tile. No invented photos, no brand artwork — the cards stay
  * text-only by design, and the tile is what tells them apart at a glance.
  */
-export function brandInitials(brand: string): string {
-  return brand.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase()
-}
-
 export default function BrandTile({ brand }: { brand: string }) {
   return (
     <span
