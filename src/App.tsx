@@ -70,16 +70,19 @@ export default function App() {
   const toggleCompare = (id: string) =>
     setCompareIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : ids.length >= 3 ? ids : [...ids, id]))
 
+  const shareUrl = () =>
+    `${window.location.origin}${encodeShare({
+      tab,
+      model: selectedModelId ?? undefined,
+      budget: criteria.budgetNgnMax ?? undefined,
+      km: monthlyKm,
+      charging: chargingLife,
+      english: criteria.englishNativeOnly ? 'native' : undefined,
+      powertrain: criteria.powertrain,
+    })}`
+
   const share = async () => {
-    const url = `${window.location.origin}${encodeShare({
-          tab,
-          model: selectedModelId ?? undefined,
-          budget: criteria.budgetNgnMax ?? undefined,
-          km: monthlyKm,
-          charging: chargingLife,
-          english: criteria.englishNativeOnly ? 'native' : undefined,
-          powertrain: criteria.powertrain,
-        })}`
+    const url = shareUrl()
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)
@@ -107,6 +110,14 @@ export default function App() {
             <button type="button" onClick={share} className="min-h-11 rounded-lg border border-line px-3.5 text-sm ">
               {copied ? 'Link copied' : 'Copy share link'}
             </button>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(shareUrl())}`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm "
+            >
+              Share on WhatsApp
+            </a>
             <button type="button" onClick={() => window.print()} className="min-h-11 rounded-lg bg-accent px-3.5 text-sm font-medium text-[#111827] hover:brightness-95">
               Print / PDF
             </button>
