@@ -80,6 +80,21 @@ export default function ChargingTab({ model }: ChargingTabProps) {
   <li>Most Chinese GB/T cars have a single-phase on-board charger capped at ~7 kW, so an 11 / 22 kW wallbox usually still delivers 7 kW.</li>
   <li>Wallbox in Nigeria: ₦550,000–₦2,220,000 for nominally the same 7 kW. Installation is a site-survey quote — cable run, earthing, dedicated circuit, protection. Poor earthing is a real failure mode in Nigerian homes.</li>
 </ul>
+<h4 className="mt-3 text-sm font-semibold">Home electrical checklist — confirm before the wallbox goes in</h4>
+<ul className="mt-1 space-y-1 text-sm text-secondary ">
+  {[
+      'Dedicated circuit for the wallbox — never a shared socket circuit',
+      'Earthing tested — poor earthing is a real failure mode in Nigerian homes',
+      'Cable run surveyed — length and route priced in the install quote',
+      'Protection fitted — RCBO / surge protection on the charger circuit',
+      'Load check — the house supply carries the charger plus the existing loads',
+    ].map((item) => (
+      <li key={item} className="flex items-start gap-2">
+        <span aria-hidden="true" className="mt-0.5 inline-block h-4 w-4 shrink-0 rounded border border-line" />
+        {item}
+      </li>
+    ))}
+</ul>
 </section>
 
 <section className="rounded-xl border border-line bg-card p-4 ">
@@ -136,6 +151,17 @@ export default function ChargingTab({ model }: ChargingTabProps) {
     Blended cost: <strong>{fmtNgn(blended)}/km</strong> · {fmtNgn(blended * monthlyKm)}/month · vs petrol{' '}
     <strong>{fmtNgn(petrolPerKm)}/km</strong> ({fmtNgn(petrolPerKm * monthlyKm)}/month)
   </p>
+  <p className="mt-1 text-xs text-muted">
+    Blended electricity price: ₦{Math.round((blended / 15) * 100)}/kWh at the 15 kWh/100 km planning consumption.
+  </p>
+  {normalised.publicDc > 0.5 && (
+    <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm dark:bg-amber-950/40">
+      <strong>Public-DC trap:</strong> at {Math.round(normalised.publicDc * 100)}% public DC you save
+      only {Math.round((1 - blended / petrolPerKm) * 100) > 0 ? `${Math.round((1 - blended / petrolPerKm) * 100)}%` : 'nothing'} vs
+      petrol — and the Money tab verdict flips to “Don’t buy (yet)” at 70%+ public DC with public-only
+      charging. Home charging is what makes the EV pay.
+    </p>
+  )}
   <table className="mt-3 w-full text-sm">
     <thead>
       <tr className="border-b text-left text-muted">

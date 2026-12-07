@@ -8,7 +8,8 @@ import {
   type Powertrain,
   type SelectionCriteria,
 } from '../engine/selection'
-import { fmtNgnM, fmtKm } from '../lib/format'
+import { costPerKmTable } from '../engine/charging'
+import { fmtNgn, fmtNgnM, fmtKm } from '../lib/format'
 import BrandTile from './BrandTile'
 
 export interface SelectorProps {
@@ -151,6 +152,11 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
   {results.map(({ model, flags }) => {
         const price = entryPriceNgn(model)
         const inCompare = compareIds.includes(model.id)
+        // Running cost per km at this car's own consumption — solar at home
+        // vs public DC, the two prices that decide the business case.
+        const perKm = costPerKmTable(model.consumptionKwhPer100Km ?? 15)
+        const solarPerKm = perKm.find((r) => r.source.startsWith('Solar — marginal'))!.nairaPerKm
+        const dcPerKm = perKm.find((r) => r.source === 'Public DC')!.nairaPerKm
         return (
           <article
             key={model.id}
@@ -207,6 +213,9 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
 <dd className="font-semibold capitalize">{model.confidence.replace('-', ' ')}</dd>
 </div>
 </dl>
+<p className="mt-2 text-xs text-muted">
+  Running cost: {fmtNgn(solarPerKm)}/km on solar at home · {fmtNgn(dcPerKm)}/km on public DC
+</p>
 <p className="mt-2 text-sm text-secondary ">{model.nigeriaVerdict}</p>
 {flags.length > 0 && (
     <ul className="mt-2 space-y-1 text-xs text-amber-800 dark:text-amber-300">

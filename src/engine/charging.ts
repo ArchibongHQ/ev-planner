@@ -9,8 +9,8 @@
  * Key results the engine must reproduce:
  *   1,000 km/month → ~1.8 kWp of additional PV (worst month).
  *   Cost/km: solar (marginal) ₦0 · solar (levelised) ₦21–29 · Band A
- *   ₦31–36 · public AC ₦45 · NNPC ₦60 · public DC ₦75 · petrol Corolla
- *   ₦93–105 (1,000 km basis, plan §1.7).
+ *   ₦31–36 · public AC ₦45 · NNPC ₦60 · public DC ₦75 · generator ₦78 ·
+ *   petrol Corolla ₦93–105 (1,000 km basis, plan §1.7).
  */
 
 export const PLANNING_CONSUMPTION_LOW_KWH_PER_100KM = 15
@@ -106,6 +106,7 @@ export function costPerKmTable(
     row('Public AC', 300, consumptionKwhPer100Km, 'Qoray AC rate, Lagos.'),
     row('Public DC', 500, consumptionKwhPer100Km, 'Qoray DC rate, Lagos. The most expensive way to run an EV in Nigeria.'),
     row('NNPC smart station, Abuja', 400, consumptionKwhPer100Km, 'Reported ₦400/kWh, 6 points.'),
+    row('Generator — petrol (~5 kVA)', 522, consumptionKwhPer100Km, 'PriceRadar 2026: ~₦522/kWh from a 5 kVA petrol generator at 60% load. Worse than public DC — charging off the house generator nearly erases the saving vs petrol.'),
     {
       source: 'Petrol — comparison car (30 mpg)',
       nairaPerKwh: 0,
