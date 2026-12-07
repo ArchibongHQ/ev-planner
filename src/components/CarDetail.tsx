@@ -1,5 +1,6 @@
 import { acChargeHours, dcChargeHours10To80, effectiveAcKw } from '../engine/charging'
 import { clearanceLabel, nigeriaPlanningRange, type EvModel } from '../engine/selection'
+import { softwareScore } from '../engine/software'
 import { fmtHours, fmtKm, fmtNgn, fmtNgnM } from '../lib/format'
 import BrandTile from './BrandTile'
 
@@ -27,6 +28,7 @@ export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetai
   model.chinaPriceUsd !== null ? fmtNgnM(model.chinaPriceUsd * model.fxUsdNgn) : null
   const acHours =
   model.acChargeKw !== null ? fmtHours(acChargeHours(model.batteryGrossKwh, 7, model.onBoardChargerKw)) : '—'
+  const sw = softwareScore(model)
 
   return (
     <div className="space-y-4">
@@ -122,7 +124,20 @@ export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetai
 </section>
 
 <section className="rounded-xl border border-line bg-card p-4 ">
-  <h3 className="font-semibold">Software scorecard</h3>
+  <h3 className="font-semibold">Software scorecard — {sw.score} / {sw.max}</h3>
+  <p className="mt-1 text-sm text-secondary ">
+    One point each for: native English; CarPlay / Android Auto available in some form; no English
+    workaround needed; phone app works without a Chinese number; no master-account transfer required.
+    A planning signal, not a measurement.
+  </p>
+  <ul className="mt-2 space-y-1 text-sm">
+    {sw.points.map((p) => (
+      <li key={p.label} className="flex justify-between gap-4">
+        <span className="text-muted">{p.label}</span>
+        <span className="font-medium">{p.earned ? 'Yes' : 'No'}</span>
+      </li>
+    ))}
+  </ul>
   <dl className="mt-2">
   <Row label="Native English (China-spec)" value={model.englishNative === 'yes' ? 'Yes' : model.englishNative === 'no' ? 'No' : model.englishNative === 'export-only' ? 'Export spec only' : 'Partial'} />
   <Row label="English note" value={model.englishNote} />
@@ -130,6 +145,8 @@ export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetai
   <Row label="CarPlay / Android Auto" value={model.carplayAndroidAuto} />
   <Row label="Phone app needs a Chinese number" value={model.appNeedsChineseNumber ? 'Yes' : 'No'} />
   <Row label="Master-account transfer in China" value={model.appTransferRequiredInChina ? 'Required — before the car leaves China' : 'Not required'} />
+  <Row label="Sideloadable apps?" value="Not verified — confirm on the exact car" />
+  <Row label="OTA-safe after export?" value="Not verified — confirm on the exact car" />
 </dl>
 <p className="mt-2 text-xs text-muted">
   Confirm English on the exact unit, in writing. Workarounds can be reset by an over-the-air update.
