@@ -40,7 +40,7 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
           <span className="font-medium">Budget (max, ₦)</span>
           <input
             type="number"
-            className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
             value={criteria.budgetNgnMax ?? ''}
             placeholder="e.g. 50000000"
             onChange={(e) => set({ budgetNgnMax: e.target.value ? Number(e.target.value) : null })}
@@ -50,7 +50,7 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
           <span className="font-medium">Minimum Nigeria planning range (km)</span>
           <input
             type="number"
-            className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
             value={criteria.minNigeriaRangeKm ?? ''}
             placeholder="Min. planning range, e.g. 300"
             onChange={(e) => set({ minNigeriaRangeKm: e.target.value ? Number(e.target.value) : null })}
@@ -61,7 +61,7 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
           <span className="font-medium">Min. ground clearance (mm)</span>
           <input
             type="number"
-            className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
             value={criteria.minClearanceMm ?? ''}
             placeholder="e.g. 160"
             onChange={(e) => set({ minClearanceMm: e.target.value ? Number(e.target.value) : null })}
@@ -71,7 +71,7 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
         <label className="block text-sm">
           <span className="font-medium">Seats (min)</span>
           <select
-            className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
             value={criteria.minSeats ?? ''}
             onChange={(e) => set({ minSeats: e.target.value ? Number(e.target.value) : null })}
           >
@@ -83,7 +83,7 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
       <label className="block text-sm">
         <span className="font-medium">Body type</span>
         <select
-          className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+          className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
           value={criteria.bodyType ?? ''}
           onChange={(e) => set({ bodyType: (e.target.value || null) as SelectionCriteria['bodyType'] })}
         >
@@ -96,7 +96,7 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
     <label className="block text-sm">
       <span className="font-medium">Powertrain</span>
       <select
-        className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+        className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
         value={criteria.powertrain ?? 'BEV'}
         onChange={(e) => set({ powertrain: e.target.value as Powertrain | 'any' })}
       >
@@ -108,6 +108,7 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
   <label className="flex min-h-11 items-center gap-2 text-sm">
     <input
       type="checkbox"
+    className="h-5 w-5 shrink-0"
       checked={criteria.englishNativeOnly ?? false}
       onChange={(e) => set({ englishNativeOnly: e.target.checked })}
   />
@@ -116,6 +117,7 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
   <label className="flex min-h-11 items-center gap-2 text-sm">
     <input
       type="checkbox"
+    className="h-5 w-5 shrink-0"
       checked={criteria.showAll ?? false}
       onChange={(e) => set({ showAll: e.target.checked })}
   />
@@ -124,6 +126,7 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
   <label className="flex min-h-11 items-center gap-2 text-sm">
     <input
       type="checkbox"
+    className="h-5 w-5 shrink-0"
       checked={criteria.includeWatchlist ?? false}
       onChange={(e) => set({ includeWatchlist: e.target.checked })}
   />
@@ -213,9 +216,10 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
   >
   View car
 </button>
-<label className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-sm ">
+<label className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-line px-3 text-sm ">
   <input
     type="checkbox"
+    className="h-5 w-5 shrink-0"
     checked={inCompare}
     disabled={!inCompare && compareIds.length >= 3}
   onChange={() => onToggleCompare(model.id)}

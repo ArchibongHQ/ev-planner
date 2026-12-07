@@ -94,10 +94,10 @@ export default function App() {
       <header className="border-b border-line bg-card ">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-3">
           <div>
-            <h1 className="text-[17px] font-semibold">EV Planner by ArchibongHQ</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">EV Planner</h1>
             <p className="text-[13px] text-secondary">
-              Pick an electric car, work out what it really costs to bring it from China to Nigeria — and
-              whether it makes sense on your charging life.
+              by ArchibongHQ — pick an electric car, work out what it really costs to bring it from
+              China to Nigeria — and whether it makes sense on your charging life.
             </p>
           </div>
           <div className="no-print flex gap-2">
@@ -113,17 +113,23 @@ export default function App() {
           </div>
         </div>
         <div className="border-t border-line">
-          <p className="mx-auto max-w-6xl overflow-x-auto whitespace-nowrap px-6 py-2 font-mono text-xs tabular-nums text-secondary">
-            35 cars · 12 shortlist · FX ₦1,384.06/$ · Prices checked 4 Dec 2026 · G6 landed ₦44.27m–₦56.75m
+          <p className="telemetry-strip mx-auto max-w-6xl px-6 py-2 font-mono text-xs tabular-nums text-secondary">
+            <span>35 cars</span><span aria-hidden="true">·</span>
+            <span>12 shortlist</span><span aria-hidden="true">·</span>
+            <span>FX ₦1,384.06/$</span><span aria-hidden="true">·</span>
+            <span>Prices checked 4 Dec 2026</span><span aria-hidden="true">·</span>
+            <span>G6 landed ₦44.27m–₦56.75m</span>
           </p>
         </div>
-        <nav className="no-print mx-auto flex max-w-6xl gap-1 overflow-x-auto px-6 pb-3">
+        <div className="relative">
+          <nav className="planner-tabs no-print mx-auto max-w-6xl gap-1 px-6 pb-3" aria-label="Sections">
           {TABS.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id)}
-                className={`min-h-10 whitespace-nowrap rounded-full px-3 text-sm font-medium ${
+                  aria-current={tab === t.id || (t.id === 'select' && tab === 'car') ? 'page' : undefined}
+                className={`min-h-11 whitespace-nowrap rounded-full px-3 text-sm font-medium ${
                     tab === t.id || (t.id === 'select' && tab === 'car')
                     ? 'bg-accent text-[#111827]'
                     : 'bg-raised text-ink hover:bg-raised '
@@ -132,7 +138,9 @@ export default function App() {
                 {t.label}
               </button>
             ))}
-      </nav>
+          </nav>
+          <span aria-hidden="true" className="planner-tabs-fade" />
+        </div>
     </header>
 
     <main className="mx-auto max-w-6xl px-6 py-6">
@@ -143,7 +151,7 @@ export default function App() {
                 <span className="font-medium">Monthly driving (km)</span>
                 <input
                   type="number"
-                  className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+                  className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
                   value={monthlyKm}
                   onChange={(e) => setMonthlyKm(Number(e.target.value) || 1000)}
               />
@@ -151,7 +159,7 @@ export default function App() {
               <label className="block text-sm">
                 <span className="font-medium">Your charging life</span>
                 <select
-                  className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+                  className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
                   value={chargingLife}
                   onChange={(e) => setChargingLife(e.target.value as ChargingLife)}
                 >
@@ -297,7 +305,7 @@ export default function App() {
       )}
   </main>
 
-  <footer className="border-t border-line bg-card ">
+  <footer className="planner-footer border-t border-line bg-card ">
     <div className="mx-auto max-w-6xl px-6 py-4 text-xs text-muted">
       <p>
         EV Planner by ArchibongHQ — Peter Archibong. Prices and duty figures checked 4 Dec 2026; every
