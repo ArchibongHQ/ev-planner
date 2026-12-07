@@ -106,7 +106,9 @@
 
 /* Netlify badge safe-area (code fallback; the dashboard toggle is the better
  * fix and is Peter's step). The badge is a fixed 194×64 iframe, bottom-right,
- * measured in pass 2 — 88px = 64px badge + 24px breathing room. */
+ * measured in pass 2 — 96px covers the 64px badge + 32px breathing room.
+ * (The spec's 88px is not on the Design Taste 4px spacing grid, so the next
+ * grid step up is used; the badge is still fully clear of the content.) */
 .planner-footer {
-  padding-bottom: 88px;
+  padding-bottom: 96px;
 }

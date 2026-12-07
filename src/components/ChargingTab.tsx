@@ -64,9 +64,9 @@ export default function ChargingTab({ model }: ChargingTabProps) {
 
       <section className="rounded-xl border border-line bg-card p-4 ">
         <h3 className="font-semibold">Home charging — {model ? `${model.brand} ${model.model}` : 'pick a car first'}</h3>
-        <label className="mt-3 block text-sm font-medium">
+        <label htmlFor="wallbox-kw" className="mt-3 block text-sm font-medium">
           Wallbox size: {wallboxKw} kW
-          <input type="range" min={3} max={22} step={1} value={wallboxKw} onChange={(e) => setWallboxKw(Number(e.target.value))} className="mt-1 min-h-11 w-full" />
+          <input id="wallbox-kw" type="range" min={3} max={22} step={1} value={wallboxKw} onChange={(e) => setWallboxKw(Number(e.target.value))} className="mt-1 min-h-11 w-full" />
           </label>
           <dl className="mt-2 space-y-1 text-sm">
           <div className="flex justify-between"><dt>On-board charger cap</dt><dd className="font-semibold">{obc !== null ? `${obc} kW` : 'Not verified — confirm on the exact car'}</dd></div>
@@ -99,13 +99,13 @@ export default function ChargingTab({ model }: ChargingTabProps) {
 
 <section className="rounded-xl border border-line bg-card p-4 ">
   <h3 className="font-semibold">Solar sizing for the car</h3>
-  <label className="mt-3 block text-sm font-medium">
+  <label htmlFor="charging-monthly-km" className="mt-3 block text-sm font-medium">
     Monthly driving: {monthlyKm.toLocaleString('en-NG')} km
-    <input type="range" min={500} max={5000} step={250} value={monthlyKm} onChange={(e) => setMonthlyKm(Number(e.target.value))} className="mt-1 min-h-11 w-full" />
+    <input id="charging-monthly-km" type="range" min={500} max={5000} step={250} value={monthlyKm} onChange={(e) => setMonthlyKm(Number(e.target.value))} className="mt-1 min-h-11 w-full" />
     </label>
-    <label className="mt-3 block text-sm font-medium">
+    <label htmlFor="day-share" className="mt-3 block text-sm font-medium">
       Share charged in daylight: {daySharePct}%
-      <input type="range" min={0} max={100} step={5} value={daySharePct} onChange={(e) => setDaySharePct(Number(e.target.value))} className="mt-1 min-h-11 w-full" />
+      <input id="day-share" type="range" min={0} max={100} step={5} value={daySharePct} onChange={(e) => setDaySharePct(Number(e.target.value))} className="mt-1 min-h-11 w-full" />
       </label>
       <dl className="mt-2 space-y-1 text-sm">
       <div className="flex justify-between"><dt>Energy from the wall (15 kWh/100 km + 10% losses)</dt><dd className="font-semibold">{Math.round(wallKwh)} kWh/month</dd></div>
@@ -132,9 +132,9 @@ export default function ChargingTab({ model }: ChargingTabProps) {
           ['publicDc', 'Public DC'],
         ] as const
       ).map(([key, label]) => (
-          <label key={key} className="block text-sm font-medium">
+          <label htmlFor={`mix-${key}`} key={key} className="block text-sm font-medium">
             {label}: {mix[key]}%
-            <input
+            <input id={`mix-${key}`}
               type="range"
               min={0}
               max={100}

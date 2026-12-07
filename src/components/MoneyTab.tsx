@@ -104,24 +104,24 @@ export default function MoneyTab({ models, selectedModelId, monthlyKm, chargingL
       </div>
 
       <div className="grid gap-3 rounded-xl border border-line bg-card p-4 sm:grid-cols-3 ">
-        <label className="block text-sm">
+        <label htmlFor="replacement-price" className="block text-sm">
           <span className="font-medium">Replacement petrol car (₦)</span>
-          <input type="number" className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 " value={replacementPriceNgn} onChange={(e) => setReplacementPriceNgn(Number(e.target.value))} />
+          <input id="replacement-price" type="number" className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 " value={replacementPriceNgn} onChange={(e) => setReplacementPriceNgn(Number(e.target.value))} />
             <span className="text-xs text-muted">The car you would otherwise buy — not a paid-off old car.</span>
           </label>
-          <label className="block text-sm">
+          <label htmlFor="wallbox-price" className="block text-sm">
             <span className="font-medium">Wallbox + install (₦)</span>
-            <input type="number" className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 " value={wallboxNgn} onChange={(e) => setWallboxNgn(Number(e.target.value))} />
+            <input id="wallbox-price" type="number" className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 " value={wallboxNgn} onChange={(e) => setWallboxNgn(Number(e.target.value))} />
               <span className="text-xs text-muted">Nigeria range ₦550,000–₦2,220,000 for 7 kW.</span>
             </label>
-            <label className="block text-sm">
+            <label htmlFor="resale-retention" className="block text-sm">
               <span className="font-medium">Resale after 5 years: {resaleRetentionPct}% retained</span>
-              <input type="range" min={30} max={70} step={5} value={resaleRetentionPct} onChange={(e) => setResaleRetentionPct(Number(e.target.value))} className="mt-1 min-h-11 w-full" />
+              <input id="resale-retention" type="range" min={30} max={70} step={5} value={resaleRetentionPct} onChange={(e) => setResaleRetentionPct(Number(e.target.value))} className="mt-1 min-h-11 w-full" />
                 <span className="text-xs text-muted">Assumption — no Nigerian used-EV price series exists. Sensitivity: 40 / 50 / 60%.</span>
               </label>
-              <label className="block text-sm">
+              <label htmlFor="public-dc-share" className="block text-sm">
                 <span className="font-medium">Public DC share of charging: {publicDcSharePct}%</span>
-                <input type="range" min={0} max={100} step={5} value={publicDcSharePct} onChange={(e) => setPublicDcSharePct(Number(e.target.value))} className="mt-1 min-h-11 w-full" />
+                <input id="public-dc-share" type="range" min={0} max={100} step={5} value={publicDcSharePct} onChange={(e) => setPublicDcSharePct(Number(e.target.value))} className="mt-1 min-h-11 w-full" />
                   <span className="text-xs text-muted">At 70%+ public DC with public-only charging, the verdict is “Don’t buy (yet)”.</span>
                 </label>
               </div>

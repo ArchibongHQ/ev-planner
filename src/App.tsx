@@ -158,18 +158,18 @@ export default function App() {
       {tab === 'select' && (
           <>
             <div className="no-print mb-4 grid gap-3 rounded-xl border border-line bg-card p-4 sm:grid-cols-2 ">
-              <label className="block text-sm">
+              <label htmlFor="monthly-km" className="block text-sm">
                 <span className="font-medium">Monthly driving (km)</span>
-                <input
+                <input id="monthly-km"
                   type="number"
                   className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
                   value={monthlyKm}
                   onChange={(e) => setMonthlyKm(Number(e.target.value) || 1000)}
               />
               </label>
-              <label className="block text-sm">
+              <label htmlFor="charging-life" className="block text-sm">
                 <span className="font-medium">Your charging life</span>
-                <select
+                <select id="charging-life"
                   className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
                   value={chargingLife}
                   onChange={(e) => setChargingLife(e.target.value as ChargingLife)}

@@ -52,9 +52,9 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
 
       <h2 className="font-semibold">1. Car and price</h2>
       <div className="grid gap-3 rounded-xl border border-line bg-card p-4 sm:grid-cols-3 ">
-        <label className="block text-sm">
+        <label htmlFor="landed-car" className="block text-sm">
           <span className="font-medium">Car</span>
-          <select
+          <select id="landed-car"
             className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
             value={model.id}
             onChange={(e) => {
@@ -71,9 +71,9 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
               ))}
         </select>
       </label>
-      <label className="block text-sm">
+      <label htmlFor="purchase-usd" className="block text-sm">
         <span className="font-medium">Purchase price (USD)</span>
-        <input
+        <input id="purchase-usd"
           type="number"
           className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
           value={purchaseUsd}
@@ -83,9 +83,9 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
           {model.chinaPriceUsd !== null ? `China guidance price: ${fmtUsd(model.chinaPriceUsd)}` : 'No China price published for this car — enter your own purchase price above to model it'}
         </span>
       </label>
-      <label className="block text-sm">
+      <label htmlFor="fx-rate" className="block text-sm">
         <span className="font-medium">FX (₦ per $)</span>
-        <input
+        <input id="fx-rate"
           type="number"
           step="0.01"
           className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
@@ -100,9 +100,9 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
       <>
     <h2 className="font-semibold">2. Freight and insurance</h2>
     <div className="rounded-xl border border-line bg-card p-4 ">
-      <label className="block text-sm font-medium">
+      <label htmlFor="freight-usd" className="block text-sm font-medium">
         Freight (USD): {fmtUsd(freightUsd)}
-        <input
+        <input id="freight-usd"
           type="range"
           min={1100}
           max={6800}
