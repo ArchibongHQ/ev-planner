@@ -55,7 +55,7 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
         <label className="block text-sm">
           <span className="font-medium">Car</span>
           <select
-            className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
             value={model.id}
             onChange={(e) => {
               const m = models.find((x) => x.id === e.target.value)!
@@ -75,7 +75,7 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
         <span className="font-medium">Purchase price (USD)</span>
         <input
           type="number"
-          className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+          className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
           value={purchaseUsd}
           onChange={(e) => setPurchaseUsd(e.target.value === '' ? '' : Number(e.target.value))}
       />
@@ -88,7 +88,7 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
         <input
           type="number"
           step="0.01"
-          className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+          className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
           value={fx}
           onChange={(e) => setFx(Number(e.target.value))}
       />
@@ -109,7 +109,7 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
           step={50}
           value={freightUsd}
           onChange={(e) => setFreightUsd(Number(e.target.value))}
-        className="mt-1 w-full"
+        className="mt-1 min-h-11 w-full"
       />
       </label>
       <p className="text-xs text-muted">RoRo $1,100–1,600 · 20 ft container $2,300–3,900 · 40 ft container $3,800–6,800 · 28–45 days at sea.</p>
