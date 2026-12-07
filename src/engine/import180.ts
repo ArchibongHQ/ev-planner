@@ -103,7 +103,9 @@ export interface AgeLimitCheck {
  * number. A buyer could otherwise reserve a car that cannot clear.
  */
 export function checkAgeLimit(modelYear: number, currentYear: number = new Date().getFullYear()): AgeLimitCheck {
-  const age = currentYear - modelYear
+  // A future model year is 0 years old, never negative — the input lets the
+  // buyer type past its max, and "-4 years old" would read as a bug.
+  const age = Math.max(0, currentYear - modelYear)
   if (age > 12) {
     return {
       ageYears: age,

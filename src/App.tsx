@@ -143,7 +143,7 @@ export default function App() {
                 className={`min-h-11 whitespace-nowrap rounded-full px-3 text-sm font-medium ${
                     tab === t.id || (t.id === 'select' && tab === 'car')
                     ? 'bg-accent text-[#111827]'
-                    : 'bg-raised text-ink hover:bg-raised '
+                    : 'bg-raised text-ink'
                   }`}
                 >
                 {t.label}

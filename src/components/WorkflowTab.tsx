@@ -2,6 +2,10 @@ import { useMemo, useState } from 'react'
 import { checkAgeLimit, checkExportCompliance, importTimelineDays, NOTICE_REF } from '../engine/import180'
 import type { EvModel } from '../engine/selection'
 
+// Module scope, not render: the current year is stable for the session, and
+// calling new Date() inside JSX trips the React Compiler purity lint.
+const CURRENT_YEAR = new Date().getFullYear()
+
 const GATES = [
   {
     step: '1. Shortlist',
@@ -197,7 +201,7 @@ export default function WorkflowTab({ model }: WorkflowTabProps) {
                 <input id="model-year"
                   type="number"
                   min={2000}
-                  max={2026}
+                  max={CURRENT_YEAR}
                   className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
                   value={modelYear}
                   onChange={(e) => setModelYear(Number(e.target.value) || 2025)}

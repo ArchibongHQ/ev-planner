@@ -45,4 +45,9 @@ describe('180-day export-compliance calculator (plan §1.2)', () => {
     expect(checkAgeLimit(2020, 2026).level).toBe('ok')
     expect(checkAgeLimit(2025, 2026).ageYears).toBe(1)
   })
+
+  it('age limit: a future model year is 0 years old, never negative', () => {
+    expect(checkAgeLimit(2030, 2026).ageYears).toBe(0)
+    expect(checkAgeLimit(2030, 2026).level).toBe('ok')
+  })
 })
