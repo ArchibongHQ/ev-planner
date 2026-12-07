@@ -27,8 +27,10 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-500/40 dark:bg-amber-950/40">
-        <strong>Duty is not a settled number.</strong> Three regimes are in circulation in public sources
-        (4 Dec 2026). This calculator always shows all three side by side, with no default highlighted.
+        <strong>Duty is not a settled number.</strong> Four readings are in circulation in public sources
+        (4 Dec 2026). The newest, Scenario D (Fenix Telematics, rates checked 8 Nov 2026), states that
+        fully electric cars pay no duty, levy, green tax or VAT — which directly conflicts with Scenario
+        A. This calculator always shows all four side by side, with no default highlighted.
           Verify the stack with Nigeria Customs or a licensed clearing agent before committing money — and
         apply for an IDEC <em>before</em> shipping, or the exemption cannot help you.
       </div>
@@ -106,7 +108,7 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
   )}
 </div>
 
-<div className="grid gap-3 lg:grid-cols-3">
+<div className="grid gap-3 lg:grid-cols-2">
   {result.scenarios.map((s) => (
         <article key={s.id} className="rounded-xl border border-line bg-card p-4 ">
         <h3 className="font-semibold">

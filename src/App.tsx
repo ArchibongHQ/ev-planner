@@ -281,7 +281,7 @@ export default function App() {
           <section className="rounded-xl border border-line bg-card p-4 ">
             <h2 className="font-semibold">Honest gaps — what this planner does not know</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-secondary ">
-              <li><strong>Duty:</strong> no single agreed figure exists in public sources (4 Dec 2026). Three scenarios are shown; verify with Customs or a licensed clearing agent.</li>
+              <li><strong>Duty:</strong> no single agreed figure exists in public sources (4 Dec 2026). Four scenarios are shown; verify with Customs or a licensed clearing agent.</li>
               <li><strong>IDEC process:</strong> steps, fee and timing are unpublished. One agent claims ≥60 days.</li>
               <li><strong>PPI pricing and English-language booking:</strong> not verified — shown as “confirm at booking”.</li>
               <li><strong>Resale values:</strong> no Nigerian used-EV price series exists — resale is a user-entered sensitivity, not a forecast.</li>
