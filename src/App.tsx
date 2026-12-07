@@ -208,34 +208,56 @@ export default function App() {
                     <tbody>
                       {(
                           [
-                            ['Entry price', (m: EvModel) => (entryPriceNgn(m) !== null ? fmtNgnM(entryPriceNgn(m)!) : 'Not published'), 'min', (m: EvModel) => entryPriceNgn(m), 'Lowest'],
-                            ['Nigeria range (mixed)', (m: EvModel) => fmtKm(nigeriaPlanningRange(m, 'mixed')), 'max', (m: EvModel) => nigeriaPlanningRange(m, 'mixed'), 'Longest'],
-                            ['Battery', (m: EvModel) => `${m.batteryGrossKwh} kWh ${m.batteryChemistry}`, 'max', (m: EvModel) => m.batteryGrossKwh, 'Largest'],
-                            ['Clearance', (m: EvModel) => clearanceLabel(m), 'max', (m: EvModel) => m.groundClearanceMinMm, 'Highest'],
-                            ['English', (m: EvModel) => (m.englishNative === 'yes' ? 'Native' : m.englishNative === 'no' ? 'None' : 'Partial'), 'max', (m: EvModel) => (m.englishNative === 'yes' ? 1 : 0), 'Native'],
-                            ['DC peak', (m: EvModel) => (m.dcChargePeakKw !== null ? `${m.dcChargePeakKw} kW` : '—'), 'max', (m: EvModel) => m.dcChargePeakKw, 'Highest'],
-                            ['Boot', (m: EvModel) => (m.bootLitres !== null ? `${m.bootLitres} L` : '—'), 'max', (m: EvModel) => m.bootLitres, 'Largest'],
-                          ] as [string, (m: EvModel) => string, 'min' | 'max', (m: EvModel) => number | null, string][]
-                        ).map(([label, fn, dir, valueFn, word]) => {
-                          const values = compareModels.map(valueFn)
-                          const valid = values.filter((v): v is number => v !== null)
-                          const best = valid.length > 0 ? (dir === 'min' ? Math.min(...valid) : Math.max(...valid)) : null
-                          const leaders = best === null ? [] : values.map((v) => v === best)
-                          const uniqueLeader = leaders.filter(Boolean).length === 1
-                          return (
-                            <tr key={label} className="border-b border-line last:border-0 ">
-                              <td className="py-1.5 pr-2 text-muted">{label}</td>
-                              {compareModels.map((m, i) => (
-                                    <td key={m.id} className="py-1.5 font-medium">
-                                      {fn(m)}
-                                      {uniqueLeader && leaders[i] && (
-                                        <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-text">{word}</span>
-                                      )}
-                                    </td>
-                                  ))}
-                            </tr>
-                          )
-                        })}
+                            {
+                              section: 'Price',
+                              rows: [
+                                ['Entry price', (m: EvModel) => (entryPriceNgn(m) !== null ? fmtNgnM(entryPriceNgn(m)!) : 'Not published'), 'min', (m: EvModel) => entryPriceNgn(m), 'Lowest'],
+                              ],
+                            },
+                            {
+                              section: 'Range & battery',
+                              rows: [
+                                ['Nigeria range (mixed)', (m: EvModel) => fmtKm(nigeriaPlanningRange(m, 'mixed')), 'max', (m: EvModel) => nigeriaPlanningRange(m, 'mixed'), 'Longest'],
+                                ['Battery', (m: EvModel) => `${m.batteryGrossKwh} kWh ${m.batteryChemistry}`, 'max', (m: EvModel) => m.batteryGrossKwh, 'Largest'],
+                                ['DC peak', (m: EvModel) => (m.dcChargePeakKw !== null ? `${m.dcChargePeakKw} kW` : '—'), 'max', (m: EvModel) => m.dcChargePeakKw, 'Highest'],
+                              ],
+                            },
+                            {
+                              section: 'Practical',
+                              rows: [
+                                ['Clearance', (m: EvModel) => clearanceLabel(m), 'max', (m: EvModel) => m.groundClearanceMinMm, 'Highest'],
+                                ['English', (m: EvModel) => (m.englishNative === 'yes' ? 'Native' : m.englishNative === 'no' ? 'None' : 'Partial'), 'max', (m: EvModel) => (m.englishNative === 'yes' ? 1 : 0), 'Native'],
+                                ['Boot', (m: EvModel) => (m.bootLitres !== null ? `${m.bootLitres} L` : '—'), 'max', (m: EvModel) => m.bootLitres, 'Largest'],
+                              ],
+                            },
+                          ] as { section: string; rows: [string, (m: EvModel) => string, 'min' | 'max', (m: EvModel) => number | null, string][] }[]
+                        ).flatMap(({ section, rows }) => [
+                          <tr key={`section-${section}`}>
+                            <th colSpan={compareModels.length + 1} className="pb-1 pt-3 text-left text-xs font-semibold uppercase tracking-wide text-muted">
+                              {section}
+                            </th>
+                          </tr>,
+                          ...rows.map(([label, fn, dir, valueFn, word]) => {
+                            const values = compareModels.map(valueFn)
+                            const valid = values.filter((v): v is number => v !== null)
+                            const best = valid.length > 0 ? (dir === 'min' ? Math.min(...valid) : Math.max(...valid)) : null
+                            const leaders = best === null ? [] : values.map((v) => v === best)
+                            const uniqueLeader = leaders.filter(Boolean).length === 1
+                            return (
+                              <tr key={label} className="border-b border-line last:border-0 ">
+                                <td className="py-1.5 pr-2 text-muted">{label}</td>
+                                {compareModels.map((m, i) => (
+                                      <td key={m.id} className="py-1.5 font-medium">
+                                        {fn(m)}
+                                        {uniqueLeader && leaders[i] && (
+                                          <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-text">{word}</span>
+                                        )}
+                                      </td>
+                                    ))}
+                              </tr>
+                            )
+                          }),
+                        ])}
                       <tr>
                         <td className="py-1.5 pr-2 text-muted">Why not this one?</td>
                         {compareModels.map((m) => (
