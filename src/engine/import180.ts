@@ -88,3 +88,48 @@ export function importTimelineDays(waitFor180Days: number): {
     totalDays: `about ${ship + 10}–${ship + 20} days from reservation`,
   }
 }
+
+export interface AgeLimitCheck {
+  ageYears: number
+  level: 'ok' | 'near' | 'at-limit' | 'over'
+  message: string
+}
+
+/**
+ * Age-limit warning (features G2, spec (d)4). Sources disagree on the limit
+ * — 9 / 10 / 12 / 15 years across sources — so the planner flags proximity
+ * to the two 2026 readings it can cite (EV24: 10 years, 2016 or newer in
+ * 2026; Fenix: 12 years, rates checked 8 Nov 2026) instead of asserting one
+ * number. A buyer could otherwise reserve a car that cannot clear.
+ */
+export function checkAgeLimit(modelYear: number, currentYear: number = new Date().getFullYear()): AgeLimitCheck {
+  // A future model year is 0 years old, never negative — the input lets the
+  // buyer type past its max, and "-4 years old" would read as a bug.
+  const age = Math.max(0, currentYear - modelYear)
+  if (age > 12) {
+    return {
+      ageYears: age,
+      level: 'over',
+      message: `Over 12 years old — used cars over 12 years old will not clear under the current reading (Fenix Telematics, rates checked 8 Nov 2026). Do not reserve this car.`,
+    }
+  }
+  if (age >= 11) {
+    return {
+      ageYears: age,
+      level: 'at-limit',
+      message: `At the 12-year limit (Fenix, Nov 2026) — and past EV24's 10-year reading for 2026. Re-check the limit with your clearing agent before reserving.`,
+    }
+  }
+  if (age >= 9) {
+    return {
+      ageYears: age,
+      level: 'near',
+      message: `Within 3 years of the age limits in circulation (10 years per EV24, 12 per Fenix, 2026 readings) — confirm the limit before you reserve.`,
+    }
+  }
+  return {
+    ageYears: age,
+    level: 'ok',
+    message: `Inside every published age limit (10–12 years, 2026 readings).`,
+  }
+}

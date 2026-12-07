@@ -70,16 +70,19 @@ export default function App() {
   const toggleCompare = (id: string) =>
     setCompareIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : ids.length >= 3 ? ids : [...ids, id]))
 
+  const shareUrl = () =>
+    `${window.location.origin}${encodeShare({
+      tab,
+      model: selectedModelId ?? undefined,
+      budget: criteria.budgetNgnMax ?? undefined,
+      km: monthlyKm,
+      charging: chargingLife,
+      english: criteria.englishNativeOnly ? 'native' : undefined,
+      powertrain: criteria.powertrain,
+    })}`
+
   const share = async () => {
-    const url = `${window.location.origin}${encodeShare({
-          tab,
-          model: selectedModelId ?? undefined,
-          budget: criteria.budgetNgnMax ?? undefined,
-          km: monthlyKm,
-          charging: chargingLife,
-          english: criteria.englishNativeOnly ? 'native' : undefined,
-          powertrain: criteria.powertrain,
-        })}`
+    const url = shareUrl()
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)
@@ -94,10 +97,10 @@ export default function App() {
       <header className="border-b border-line bg-card ">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-3">
           <div>
-            <h1 className="text-[17px] font-semibold">EV Planner by ArchibongHQ</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">EV Planner</h1>
             <p className="text-[13px] text-secondary">
-              Pick an electric car, work out what it really costs to bring it from China to Nigeria — and
-              whether it makes sense on your charging life.
+              by ArchibongHQ — pick an electric car, work out what it really costs to bring it from
+              China to Nigeria — and whether it makes sense on your charging life.
             </p>
           </div>
           <div className="no-print flex gap-2">
@@ -107,51 +110,67 @@ export default function App() {
             <button type="button" onClick={share} className="min-h-11 rounded-lg border border-line px-3.5 text-sm ">
               {copied ? 'Link copied' : 'Copy share link'}
             </button>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(shareUrl())}`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex min-h-11 items-center rounded-lg border border-line px-3.5 text-sm "
+            >
+              Share on WhatsApp
+            </a>
             <button type="button" onClick={() => window.print()} className="min-h-11 rounded-lg bg-accent px-3.5 text-sm font-medium text-[#111827] hover:brightness-95">
               Print / PDF
             </button>
           </div>
         </div>
         <div className="border-t border-line">
-          <p className="mx-auto max-w-6xl overflow-x-auto whitespace-nowrap px-6 py-2 font-mono text-xs tabular-nums text-secondary">
-            35 cars · 12 shortlist · FX ₦1,384.06/$ · Prices checked 4 Dec 2026 · G6 landed ₦44.27m–₦56.75m
+          <p className="telemetry-strip mx-auto max-w-6xl px-6 py-2 font-mono text-xs tabular-nums text-secondary">
+            <span>35 cars</span><span aria-hidden="true">·</span>
+            <span>12 shortlist</span><span aria-hidden="true">·</span>
+            <span>FX ₦1,384.06/$</span><span aria-hidden="true">·</span>
+            <span>Prices checked 4 Dec 2026</span><span aria-hidden="true">·</span>
+            <span>G6 landed ₦44.27m–₦56.75m</span>
           </p>
         </div>
-        <nav className="no-print mx-auto flex max-w-6xl gap-1 overflow-x-auto px-6 pb-3">
+        <div className="relative">
+          <nav className="planner-tabs no-print mx-auto max-w-6xl gap-1 px-6 pb-3" aria-label="Sections">
           {TABS.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id)}
-                className={`min-h-10 whitespace-nowrap rounded-full px-3 text-sm font-medium ${
+                  aria-current={tab === t.id || (t.id === 'select' && tab === 'car') ? 'page' : undefined}
+                className={`min-h-11 whitespace-nowrap rounded-full px-3 text-sm font-medium ${
                     tab === t.id || (t.id === 'select' && tab === 'car')
                     ? 'bg-accent text-[#111827]'
-                    : 'bg-raised text-ink hover:bg-raised '
+                    : 'bg-raised text-ink'
                   }`}
                 >
                 {t.label}
               </button>
             ))}
-      </nav>
+          </nav>
+          <span aria-hidden="true" className="planner-tabs-fade" />
+        </div>
     </header>
 
     <main className="mx-auto max-w-6xl px-6 py-6">
       {tab === 'select' && (
           <>
             <div className="no-print mb-4 grid gap-3 rounded-xl border border-line bg-card p-4 sm:grid-cols-2 ">
-              <label className="block text-sm">
+              <label htmlFor="monthly-km" className="block text-sm">
                 <span className="font-medium">Monthly driving (km)</span>
-                <input
+                <input id="monthly-km"
                   type="number"
-                  className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+                  className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
                   value={monthlyKm}
                   onChange={(e) => setMonthlyKm(Number(e.target.value) || 1000)}
               />
               </label>
-              <label className="block text-sm">
+              <label htmlFor="charging-life" className="block text-sm">
                 <span className="font-medium">Your charging life</span>
-                <select
-                  className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+                <select id="charging-life"
+                  className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
                   value={chargingLife}
                   onChange={(e) => setChargingLife(e.target.value as ChargingLife)}
                 >
@@ -189,34 +208,56 @@ export default function App() {
                     <tbody>
                       {(
                           [
-                            ['Entry price', (m: EvModel) => (entryPriceNgn(m) !== null ? fmtNgnM(entryPriceNgn(m)!) : 'See calculator'), 'min', (m: EvModel) => entryPriceNgn(m), 'Lowest'],
-                            ['Nigeria range (mixed)', (m: EvModel) => fmtKm(nigeriaPlanningRange(m, 'mixed')), 'max', (m: EvModel) => nigeriaPlanningRange(m, 'mixed'), 'Longest'],
-                            ['Battery', (m: EvModel) => `${m.batteryGrossKwh} kWh ${m.batteryChemistry}`, 'max', (m: EvModel) => m.batteryGrossKwh, 'Largest'],
-                            ['Clearance', (m: EvModel) => clearanceLabel(m), 'max', (m: EvModel) => m.groundClearanceMinMm, 'Highest'],
-                            ['English', (m: EvModel) => (m.englishNative === 'yes' ? 'Native' : m.englishNative === 'no' ? 'None' : 'Partial'), 'max', (m: EvModel) => (m.englishNative === 'yes' ? 1 : 0), 'Native'],
-                            ['DC peak', (m: EvModel) => (m.dcChargePeakKw !== null ? `${m.dcChargePeakKw} kW` : '—'), 'max', (m: EvModel) => m.dcChargePeakKw, 'Highest'],
-                            ['Boot', (m: EvModel) => (m.bootLitres !== null ? `${m.bootLitres} L` : '—'), 'max', (m: EvModel) => m.bootLitres, 'Largest'],
-                          ] as [string, (m: EvModel) => string, 'min' | 'max', (m: EvModel) => number | null, string][]
-                        ).map(([label, fn, dir, valueFn, word]) => {
-                          const values = compareModels.map(valueFn)
-                          const valid = values.filter((v): v is number => v !== null)
-                          const best = valid.length > 0 ? (dir === 'min' ? Math.min(...valid) : Math.max(...valid)) : null
-                          const leaders = best === null ? [] : values.map((v) => v === best)
-                          const uniqueLeader = leaders.filter(Boolean).length === 1
-                          return (
-                            <tr key={label} className="border-b border-line last:border-0 ">
-                              <td className="py-1.5 pr-2 text-muted">{label}</td>
-                              {compareModels.map((m, i) => (
-                                    <td key={m.id} className="py-1.5 font-medium">
-                                      {fn(m)}
-                                      {uniqueLeader && leaders[i] && (
-                                        <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-text">{word}</span>
-                                      )}
-                                    </td>
-                                  ))}
-                            </tr>
-                          )
-                        })}
+                            {
+                              section: 'Price',
+                              rows: [
+                                ['Entry price', (m: EvModel) => (entryPriceNgn(m) !== null ? fmtNgnM(entryPriceNgn(m)!) : 'Not published'), 'min', (m: EvModel) => entryPriceNgn(m), 'Lowest'],
+                              ],
+                            },
+                            {
+                              section: 'Range & battery',
+                              rows: [
+                                ['Nigeria range (mixed)', (m: EvModel) => fmtKm(nigeriaPlanningRange(m, 'mixed')), 'max', (m: EvModel) => nigeriaPlanningRange(m, 'mixed'), 'Longest'],
+                                ['Battery', (m: EvModel) => `${m.batteryGrossKwh} kWh ${m.batteryChemistry}`, 'max', (m: EvModel) => m.batteryGrossKwh, 'Largest'],
+                                ['DC peak', (m: EvModel) => (m.dcChargePeakKw !== null ? `${m.dcChargePeakKw} kW` : '—'), 'max', (m: EvModel) => m.dcChargePeakKw, 'Highest'],
+                              ],
+                            },
+                            {
+                              section: 'Practical',
+                              rows: [
+                                ['Clearance', (m: EvModel) => clearanceLabel(m), 'max', (m: EvModel) => m.groundClearanceMinMm, 'Highest'],
+                                ['English', (m: EvModel) => (m.englishNative === 'yes' ? 'Native' : m.englishNative === 'no' ? 'None' : 'Partial'), 'max', (m: EvModel) => (m.englishNative === 'yes' ? 1 : 0), 'Native'],
+                                ['Boot', (m: EvModel) => (m.bootLitres !== null ? `${m.bootLitres} L` : '—'), 'max', (m: EvModel) => m.bootLitres, 'Largest'],
+                              ],
+                            },
+                          ] as { section: string; rows: [string, (m: EvModel) => string, 'min' | 'max', (m: EvModel) => number | null, string][] }[]
+                        ).flatMap(({ section, rows }) => [
+                          <tr key={`section-${section}`}>
+                            <th colSpan={compareModels.length + 1} className="pb-1 pt-3 text-left text-xs font-semibold uppercase tracking-wide text-muted">
+                              {section}
+                            </th>
+                          </tr>,
+                          ...rows.map(([label, fn, dir, valueFn, word]) => {
+                            const values = compareModels.map(valueFn)
+                            const valid = values.filter((v): v is number => v !== null)
+                            const best = valid.length > 0 ? (dir === 'min' ? Math.min(...valid) : Math.max(...valid)) : null
+                            const leaders = best === null ? [] : values.map((v) => v === best)
+                            const uniqueLeader = leaders.filter(Boolean).length === 1
+                            return (
+                              <tr key={label} className="border-b border-line last:border-0 ">
+                                <td className="py-1.5 pr-2 text-muted">{label}</td>
+                                {compareModels.map((m, i) => (
+                                      <td key={m.id} className="py-1.5 font-medium">
+                                        {fn(m)}
+                                        {uniqueLeader && leaders[i] && (
+                                          <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-text">{word}</span>
+                                        )}
+                                      </td>
+                                    ))}
+                              </tr>
+                            )
+                          }),
+                        ])}
                       <tr>
                         <td className="py-1.5 pr-2 text-muted">Why not this one?</td>
                         {compareModels.map((m) => (
@@ -273,7 +314,7 @@ export default function App() {
           <section className="rounded-xl border border-line bg-card p-4 ">
             <h2 className="font-semibold">Honest gaps — what this planner does not know</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-secondary ">
-              <li><strong>Duty:</strong> no single agreed figure exists in public sources (4 Dec 2026). Three scenarios are shown; verify with Customs or a licensed clearing agent.</li>
+              <li><strong>Duty:</strong> no single agreed figure exists in public sources (4 Dec 2026). Four scenarios are shown; verify with Customs or a licensed clearing agent.</li>
               <li><strong>IDEC process:</strong> steps, fee and timing are unpublished. One agent claims ≥60 days.</li>
               <li><strong>PPI pricing and English-language booking:</strong> not verified — shown as “confirm at booking”.</li>
               <li><strong>Resale values:</strong> no Nigerian used-EV price series exists — resale is a user-entered sensitivity, not a forecast.</li>
@@ -297,7 +338,7 @@ export default function App() {
       )}
   </main>
 
-  <footer className="border-t border-line bg-card ">
+  <footer className="planner-footer border-t border-line bg-card ">
     <div className="mx-auto max-w-6xl px-6 py-4 text-xs text-muted">
       <p>
         EV Planner by ArchibongHQ — Peter Archibong. Prices and duty figures checked 4 Dec 2026; every

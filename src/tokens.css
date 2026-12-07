@@ -1,0 +1,114 @@
+/* Shared planner tokens — Solar / EV / Homelab. One system.
+ * Spec: ~/workspace/scratch/design-rebuild-2026-12-07/solar-rebuild/TOKENS-SPEC.md
+ * (Solar slice; adopted here for EV). House amber #FFB800 is the shared accent.
+ * Mode: Operate (Design Taste v2.0.0 §0/§7c) — no scroll-linked motion of any kind.
+ */
+
+:root {
+  --page: #f5f7fa;
+  --card: #ffffff;
+  --raised: #eceff4;
+  --line: rgb(17 24 39 / 0.12);
+  --ink: #111827;
+  --secondary: #4b5565;
+  --muted: #5f6b7a;
+  --accent-soft: rgb(255 184 0 / 0.1);
+  --accent-text: #92400e;
+  --good: #15803d;
+  --bad: #dc2626;
+  --link: #1d4ed8;
+}
+
+.dark {
+  --page: #0b1120;
+  --card: #111827;
+  --raised: #1a2233;
+  --line: rgb(238 240 245 / 0.12);
+  --ink: #eef0f5;
+  --secondary: #a3a9b8;
+  --muted: #9aa4b2;
+  --accent-soft: rgb(255 184 0 / 0.12);
+  --accent-text: #ffb800;
+  --good: #22c55e;
+  --bad: #f87171;
+  --link: #7ab8f5;
+}
+
+/* Type scale (shared): body 12px labels/meta + 14px default; h1 24px/600;
+ * section h2 18px/600. Numbers are always tabular. */
+:root {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Motion (Operate allowlist only): 150ms value-change flash on a number that
+ * changed — opacity only. Colour transitions ≤150ms, named properties only. */
+@keyframes value-flash {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.value-flash {
+  animation: value-flash 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Reduced motion (v2.0.0 §7a — gentler, not zero): movement stops, opacity /
+ * colour changes may stay, nothing stays hidden. The old global kill
+ * (* { transition: none !important; animation: none !important; }) is banned
+ * by the v2 skill and is NOT shipped here. The value-flash is opacity-only,
+ * so it is the one animation that stops; colour transitions stay. */
+@media (prefers-reduced-motion: reduce) {
+  .value-flash {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ONE tab pattern (shared): a single scrollable row, no wrapping, 44px tabs,
+ * right-edge fade as the scroll affordance — never hide the scrollbar without
+ * it (a scrollable strip with no affordance reads as clipped content). */
+.planner-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.planner-tabs button {
+  flex: none;
+  white-space: nowrap;
+  min-height: 44px;
+}
+
+.planner-tabs-fade {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  background: linear-gradient(to right, transparent, var(--card));
+}
+
+/* Telemetry strip: a wrapping row of dated facts — never a single nowrap
+ * line. Every fact is visible at rest at 390px (audit E1). */
+.telemetry-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.5rem;
+}
+
+/* Netlify badge safe-area (code fallback; the dashboard toggle is the better
+ * fix and is Peter's step). The badge is a fixed 194×64 iframe, bottom-right,
+ * measured in pass 2 — 96px covers the 64px badge + 32px breathing room.
+ * (The spec's 88px is not on the Design Taste 4px spacing grid, so the next
+ * grid step up is used; the badge is still fully clear of the content.) */
+.planner-footer {
+  padding-bottom: 96px;
+}

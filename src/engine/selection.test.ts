@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import models from '../data/models.json'
 import {
   buyVerdict,
+  clearanceDisagrees,
   clearanceLabel,
+  clearanceRange,
   filterModels,
   nigeriaPlanningRange,
   type EvModel,
@@ -68,6 +70,15 @@ describe('selection engine (plan §1.5, §4)', () => {
     expect(clearanceLabel(g6)).toBe('160–175 mm (sources disagree)')
     const sealion = all.find((m) => m.id === 'byd-sealion7-825')!
     expect(clearanceLabel(sealion)).toMatch(/Not verified/)
+  })
+
+  it('clearance splits into a nowrap range and a disagree flag for the card face', () => {
+    const g6 = all.find((m) => m.id === 'xpeng-g6-685')!
+    expect(clearanceRange(g6)).toBe('160–175 mm')
+    expect(clearanceDisagrees(g6)).toBe(true)
+    const sealion = all.find((m) => m.id === 'byd-sealion7-825')!
+    expect(clearanceRange(sealion)).toBe('Not verified')
+    expect(clearanceDisagrees(sealion)).toBe(false)
   })
 
   it("don't-buy verdict: no home charging → don't buy (yet)", () => {

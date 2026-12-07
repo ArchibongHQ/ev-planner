@@ -56,6 +56,14 @@ describe('charging & solar engine (plan §1.7)', () => {
     expect(petrol.nairaPer1000Km).toBeCloseTo(93296, 0) // 1190 × 7.84 L/100 km × 10
   })
 
+  it('generator charging is the trap: ₦78/km, worse than public DC', () => {
+    const t = costPerKmTable()
+    const gen = t.find((r) => r.source.startsWith('Generator'))!
+    expect(gen.nairaPerKwh).toBe(522) // PriceRadar 2026
+    expect(gen.nairaPerKm).toBeCloseTo(78.3, 0) // 522 × 15 kWh/100 km
+    expect(gen.nairaPerKm).toBeGreaterThan(t.find((r) => r.source === 'Public DC')!.nairaPerKm)
+  })
+
   it('blended mix: public DC-heavy is barely cheaper than petrol', () => {
     const dcHeavy = blendedCostPerKm({ solar: 0, grid: 0, publicAc: 0.1, publicDc: 0.9 })
     expect(dcHeavy).toBeGreaterThan(65)

@@ -4,14 +4,18 @@
  * Method (approved plan §1.6): purchase price + China-side fees + freight +
  * insurance = CIF. Customs and tax are computed per duty scenario, then
  * port / clearing / registration are added. Duty is NEVER a single number:
- * three scenarios are always returned side by side, with no default
- * highlighted. Figures are rounded to the nearest US dollar; naira figures
- * use the stated FX rate and date.
+ * four scenarios are always returned side by side, with no default
+ * highlighted. Scenario D is the newest reading (Fenix Telematics, rates
+ * checked 8 Nov 2026): fully electric cars pay no duty, levy, green tax or
+ * VAT — ETLS + CISS only. It conflicts with Scenario A; the planner shows
+ * the conflict, it does not resolve it. Figures are rounded to the nearest
+ * US dollar; naira figures use the stated FX rate and date.
  *
  * Worked example the engine must reproduce (plan §1.6, 2025 XPeng G6
  * 625 Max, guidance price ¥176,800 = $26,550):
  *   CIF $28,945 · Scenario A $41,002 ≈ ₦56.75m · Scenario B $31,989 ≈
- *   ₦44.27m · IDEC swing $9,013 ≈ ₦12.47m, at FX ₦1,384.06/$ (3 Dec 2026).
+ *   ₦44.27m · Scenario D $29,963 ≈ ₦41.47m · IDEC swing $9,013 ≈ ₦12.47m,
+ *   at FX ₦1,384.06/$ (3 Dec 2026).
  */
 
 export interface LandedCostInput {
@@ -46,8 +50,8 @@ export interface CostLine {
 }
 
 export interface ScenarioResult {
-  /** 'A' = no IDEC, 'B' = with IDEC, 'C' = older EV24-style stack. */
-  id: 'A' | 'B' | 'C'
+  /** 'A' = no IDEC, 'B' = with IDEC, 'C' = older EV24-style stack, 'D' = Fenix exemption reading. */
+  id: 'A' | 'B' | 'C' | 'D'
   name: string
   /** Short warning shown with the scenario; empty string means no warning. */
   warning: string
@@ -127,8 +131,15 @@ export function computeLandedCost(input: LandedCostInput): LandedCostResult {
   const surchargeC = roundUsd((cif + dutyC) * 0.07)
   const customsC = dutyC + nacC + surchargeC + etls + ciss + 0
 
+  // Scenario D — Fenix Telematics exemption reading (rates checked 8 Nov
+  // 2026): fully electric cars pay no duty, levy, green tax or VAT — ETLS
+  // 0.5% + CISS 1% only. This directly contradicts Scenario A; the planner
+  // shows both and does not pick a winner. Lands just above Scenario B's
+  // low end (all charges waived), which is the consistency check.
+  const customsD = etls + ciss
+
   const build = (
-    id: 'A' | 'B' | 'C',
+    id: 'A' | 'B' | 'C' | 'D',
     name: string,
     warning: string,
     lines: CostLine[],
@@ -192,11 +203,26 @@ export function computeLandedCost(input: LandedCostInput): LandedCostResult {
 
   const scenarioBLow = cif + customsBLow + postCif
 
+  const scenarioD = build(
+    'D',
+    'Exemption reading — no duty or VAT at all',
+    'Fenix Telematics, rates checked 8 Nov 2026: fully electric cars pay no duty, levy, green tax or VAT (ETLS + processing only). Conflicts with Scenario A — re-check with Customs or a licensed clearing agent before committing money.',
+    [
+      { label: 'Import duty', basis: 'Exempt — 0% for fully electric cars', amountUsd: 0 },
+      { label: 'NAC levy', basis: 'Exempt — 0% for fully electric cars', amountUsd: 0 },
+      { label: 'Surcharge', basis: 'None in this reading', amountUsd: 0 },
+      { label: 'ETLS 0.5%', basis: 'CIF', amountUsd: etls },
+      { label: 'CISS 1%', basis: 'FOB', amountUsd: ciss },
+      { label: 'VAT', basis: 'Exempt — 0% for fully electric cars', amountUsd: 0 },
+    ],
+    customsD,
+  )
+
   return {
     cifUsd: cif,
     cifNgn: Math.round(cif * fx),
     fobUsd: fob,
-    scenarios: [scenarioA, scenarioB, scenarioC],
+    scenarios: [scenarioA, scenarioB, scenarioC, scenarioD],
     scenarioBLowUsd: scenarioBLow,
     scenarioBLowNgn: Math.round(scenarioBLow * fx),
     idecSavingUsd: scenarioA.landedUsd - scenarioB.landedUsd,

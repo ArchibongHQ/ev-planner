@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkExportCompliance, daysBetween, importTimelineDays } from './import180'
+import { checkAgeLimit, checkExportCompliance, daysBetween, importTimelineDays } from './import180'
 
 describe('180-day export-compliance calculator (plan §1.2)', () => {
   it('boundary: 179 days needs the manufacturer letter, 180 days exports normally', () => {
@@ -34,5 +34,20 @@ describe('180-day export-compliance calculator (plan §1.2)', () => {
     expect(t.reserveToShipDays).toBe(180)
     expect(t.shipDays).toBe('30–45 days at sea')
     expect(t.clearDays).toBe('5–10 working days')
+  })
+
+  it('age limit: over 12 years will not clear, 11–12 at the limit, 9–10 near it', () => {
+    expect(checkAgeLimit(2013, 2026).level).toBe('over')
+    expect(checkAgeLimit(2013, 2026).message).toMatch(/will not clear/)
+    expect(checkAgeLimit(2015, 2026).level).toBe('at-limit')
+    expect(checkAgeLimit(2016, 2026).level).toBe('near')
+    expect(checkAgeLimit(2017, 2026).level).toBe('near')
+    expect(checkAgeLimit(2020, 2026).level).toBe('ok')
+    expect(checkAgeLimit(2025, 2026).ageYears).toBe(1)
+  })
+
+  it('age limit: a future model year is 0 years old, never negative', () => {
+    expect(checkAgeLimit(2030, 2026).ageYears).toBe(0)
+    expect(checkAgeLimit(2030, 2026).level).toBe('ok')
   })
 })

@@ -133,6 +133,22 @@ export function clearanceLabel(model: EvModel): string {
   return `${lo}–${hi} mm (sources disagree)`
 }
 
+/** Clearance range on its own, e.g. "160–175 mm" — the card face keeps the
+ *  range on one line (whitespace-nowrap) and the qualifier underneath, so the
+ *  value never wraps mid-token in the 3-column fact grid (audit E5). */
+export function clearanceRange(model: EvModel): string {
+  const { groundClearanceMinMm: lo, groundClearanceMaxMm: hi } = model
+  if (lo === null || hi === null) return 'Not verified'
+  if (lo === hi) return `${lo} mm`
+  return `${lo}–${hi} mm`
+}
+
+/** True when the sources disagree on this car's clearance. */
+export function clearanceDisagrees(model: EvModel): boolean {
+  const { groundClearanceMinMm: lo, groundClearanceMaxMm: hi } = model
+  return lo !== null && hi !== null && lo !== hi
+}
+
 /** Cheapest Nigeria guide price, or the China price converted at the stated FX. */
 export function entryPriceNgn(model: EvModel): number | null {
   if (model.nigeriaPriceNgnLow !== null) return model.nigeriaPriceNgnLow

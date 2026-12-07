@@ -1,6 +1,8 @@
-import { acChargeHours, dcChargeHours10To80, effectiveAcKw } from '../engine/charging'
+import { acChargeHours, costPerKmTable, dcChargeHours10To80, effectiveAcKw } from '../engine/charging'
 import { clearanceLabel, nigeriaPlanningRange, type EvModel } from '../engine/selection'
+import { softwareScore } from '../engine/software'
 import { fmtHours, fmtKm, fmtNgn, fmtNgnM } from '../lib/format'
+import BrandTile from './BrandTile'
 
 export interface CarDetailProps {
   model: EvModel
@@ -26,17 +28,26 @@ export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetai
   model.chinaPriceUsd !== null ? fmtNgnM(model.chinaPriceUsd * model.fxUsdNgn) : null
   const acHours =
   model.acChargeKw !== null ? fmtHours(acChargeHours(model.batteryGrossKwh, 7, model.onBoardChargerKw)) : '—'
+  const sw = softwareScore(model)
+  // One full charge from the wall, incl. ~10% charging losses, at the
+  // table's own rates — Band A and public DC, the two prices that matter.
+  const rates = costPerKmTable()
+  const bandARate = rates.find((r) => r.source.startsWith('Grid — Band A'))!.nairaPerKwh
+  const publicDcRate = rates.find((r) => r.source.startsWith('Public DC'))!.nairaPerKwh
+  const wallKwh = model.batteryGrossKwh / 0.9
 
   return (
     <div className="space-y-4">
       <button type="button" onClick={onBack} className="text-sm font-medium text-link hover:underline ">
         ← Back to the shortlist
       </button>
-      <div>
-        <h2 className="text-base font-semibold">
-          {model.brand} {model.model} {model.trim}
-        </h2>
-        <p className="text-sm text-muted">
+      <div className="flex items-start gap-3">
+        <BrandTile brand={model.brand} />
+        <div>
+          <h2 className="text-lg font-semibold">
+            {model.brand} {model.model} {model.trim}
+          </h2>
+          <p className="text-sm text-muted">
           {model.modelYearFrom}
           {model.modelYearTo ? `–${model.modelYearTo}` : '–present'} · {model.bodyType} · {model.seats} seats ·{' '}
           {model.powertrain} · {model.drive} · {model.voltageClass}
@@ -49,6 +60,7 @@ export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetai
                   ))}
             </ul>
           )}
+        </div>
       </div>
 
       <section className="rounded-xl border border-line bg-card p-4 ">
@@ -92,6 +104,31 @@ export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetai
         : 'NMC / NCA: keep at 70–80% for daily use in heat; 100% regularly degrades the pack ~20–30% faster.'}{' '}
       Average degradation across fleets is ~2.3%/yr.
     </p>
+    <table className="mt-3 w-full text-sm">
+      <thead>
+        <tr className="border-b text-left text-muted">
+          <th className="py-1">Year</th>
+          <th className="py-1 text-right">Battery</th>
+          <th className="py-1 text-right">Nigeria range (mixed)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((year) => {
+          const pct = Math.pow(1 - 0.023, year)
+          return (
+            <tr key={year} className="border-b border-line last:border-0">
+              <td className="py-1">Year {year}</td>
+              <td className="py-1 text-right font-medium">{(pct * 100).toFixed(0)}%</td>
+              <td className="py-1 text-right font-medium">{fmtKm(nigeriaPlanningRange(model, 'mixed') * pct)}</td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+    <p className="mt-2 text-xs text-muted">
+      At the 2.3%/yr fleet-average degradation figure — a labelled model, not a measurement of this
+      car. Year 5 is {(Math.pow(1 - 0.023, 5) * 100).toFixed(0)}% of new.
+    </p>
   </section>
 
   <section className="rounded-xl border border-line bg-card p-4 ">
@@ -102,6 +139,13 @@ export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetai
     <Row label="On-board charger (AC cap)" value={model.onBoardChargerKw !== null ? `${model.onBoardChargerKw} kW` : 'Not verified — confirm on the exact car'} />
     <Row label="Effective AC power on a 7 kW wallbox" value={model.onBoardChargerKw !== null ? `${effectiveAcKw(7, model.onBoardChargerKw)} kW` : '—'} />
     <Row label="0–100% on 7 kW at home" value={acHours} />
+    <Row label="0–100% on a standard socket (~2.3 kW)" value={fmtHours(acChargeHours(model.batteryGrossKwh, 2.3, model.onBoardChargerKw))} />
+    <Row label="0–100% on 11 kW" value={fmtHours(acChargeHours(model.batteryGrossKwh, 11, model.onBoardChargerKw))} />
+    <Row label="0–100% on 22 kW" value={fmtHours(acChargeHours(model.batteryGrossKwh, 22, model.onBoardChargerKw))} />
+    <Row
+      label="One full charge (wall energy, incl. ~10% losses)"
+      value={`Band A ${fmtNgn(wallKwh * bandARate)} · public DC ${fmtNgn(wallKwh * publicDcRate)}`}
+    />
     <Row label="DC peak" value={model.dcChargePeakKw !== null ? `${model.dcChargePeakKw} kW (theoretical in Nigeria)` : 'Not verified'} />
     <Row label="10–80% DC" value={model.dc10To80Min !== null ? `${model.dc10To80Min} min (at peak power)` : 'Not verified'} />
     <Row
@@ -118,7 +162,20 @@ export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetai
 </section>
 
 <section className="rounded-xl border border-line bg-card p-4 ">
-  <h3 className="font-semibold">Software scorecard</h3>
+  <h3 className="font-semibold">Software scorecard — {sw.score} / {sw.max}</h3>
+  <p className="mt-1 text-sm text-secondary ">
+    One point each for: native English; CarPlay / Android Auto available in some form; no English
+    workaround needed; phone app works without a Chinese number; no master-account transfer required.
+    A planning signal, not a measurement.
+  </p>
+  <ul className="mt-2 space-y-1 text-sm">
+    {sw.points.map((p) => (
+      <li key={p.label} className="flex justify-between gap-4">
+        <span className="text-muted">{p.label}</span>
+        <span className="font-medium">{p.earned ? 'Yes' : 'No'}</span>
+      </li>
+    ))}
+  </ul>
   <dl className="mt-2">
   <Row label="Native English (China-spec)" value={model.englishNative === 'yes' ? 'Yes' : model.englishNative === 'no' ? 'No' : model.englishNative === 'export-only' ? 'Export spec only' : 'Partial'} />
   <Row label="English note" value={model.englishNote} />
@@ -126,6 +183,8 @@ export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetai
   <Row label="CarPlay / Android Auto" value={model.carplayAndroidAuto} />
   <Row label="Phone app needs a Chinese number" value={model.appNeedsChineseNumber ? 'Yes' : 'No'} />
   <Row label="Master-account transfer in China" value={model.appTransferRequiredInChina ? 'Required — before the car leaves China' : 'Not required'} />
+  <Row label="Sideloadable apps?" value="Not verified — confirm on the exact car" />
+  <Row label="OTA-safe after export?" value="Not verified — confirm on the exact car" />
 </dl>
 <p className="mt-2 text-xs text-muted">
   Confirm English on the exact unit, in writing. Workarounds can be reset by an over-the-air update.

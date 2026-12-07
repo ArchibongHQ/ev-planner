@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react'
-import { checkExportCompliance, importTimelineDays, NOTICE_REF } from '../engine/import180'
+import { checkAgeLimit, checkExportCompliance, importTimelineDays, NOTICE_REF } from '../engine/import180'
 import type { EvModel } from '../engine/selection'
+
+// Module scope, not render: the current year is stable for the session, and
+// calling new Date() inside JSX trips the React Compiler purity lint.
+const CURRENT_YEAR = new Date().getFullYear()
 
 const GATES = [
   {
@@ -88,6 +92,8 @@ export interface WorkflowTabProps {
 export default function WorkflowTab({ model }: WorkflowTabProps) {
   const [regDate, setRegDate] = useState('2026-06-01')
   const [appDate, setAppDate] = useState('2026-12-04')
+  const [modelYear, setModelYear] = useState(2025)
+  const ageCheck = useMemo(() => checkAgeLimit(modelYear), [modelYear])
   const [checked, setChecked] = useState<boolean[]>(() => GATES.map(() => false))
   const compliance = useMemo(() => checkExportCompliance(regDate, appDate), [regDate, appDate])
   const timeline = useMemo(
@@ -136,8 +142,8 @@ export default function WorkflowTab({ model }: WorkflowTabProps) {
         {GATES.map((g, i) => (
               <li key={g.step} className="relative rounded-xl border border-line bg-card p-4 pl-14 ">
                 <span aria-hidden="true" className="absolute left-4 top-5 flex h-7 w-7 items-center justify-center rounded-full bg-accent font-mono text-xs font-semibold tabular-nums text-[#111827]">{i + 1}</span>
-                <label className="flex items-start gap-3">
-                  <input type="checkbox" checked={checked[i]} onChange={() => toggle(i)} className="mt-1 h-4 w-4" />
+                <label htmlFor={`gate-${i}`} className="flex items-start gap-3">
+                  <input id={`gate-${i}`} type="checkbox" checked={checked[i]} onChange={() => toggle(i)} className="mt-1 h-5 w-5 shrink-0" />
                     <span>
                       <span className="font-semibold">{g.step}</span>
                       <span className="mt-1 block text-sm text-secondary ">{g.detail}</span>
@@ -152,13 +158,13 @@ export default function WorkflowTab({ model }: WorkflowTabProps) {
           <h3 className="font-semibold">180-day export-compliance calculator</h3>
           <p className="mt-1 text-xs text-muted">{NOTICE_REF}. The check is on the first-registration date, not on mileage. This is not a ban.</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <label className="block text-sm">
+            <label htmlFor="reg-date" className="block text-sm">
               <span className="font-medium">First registration date</span>
-              <input type="date" className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 " value={regDate} onChange={(e) => setRegDate(e.target.value)} />
+              <input id="reg-date" type="date" className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 " value={regDate} onChange={(e) => setRegDate(e.target.value)} />
               </label>
-              <label className="block text-sm">
+              <label htmlFor="app-date" className="block text-sm">
                 <span className="font-medium">Export-licence application date</span>
-                <input type="date" className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 " value={appDate} onChange={(e) => setAppDate(e.target.value)} />
+                <input id="app-date" type="date" className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 " value={appDate} onChange={(e) => setAppDate(e.target.value)} />
                 </label>
               </div>
               {compliance && (
@@ -181,6 +187,37 @@ export default function WorkflowTab({ model }: WorkflowTabProps) {
                     </p>
                   </div>
                 )}
+            </section>
+
+            <section className="rounded-xl border border-line bg-card p-4 ">
+              <h3 className="font-semibold">Age-limit check — will this car clear?</h3>
+              <p className="mt-1 text-xs text-muted">
+                Sources disagree on the age limit (9 / 10 / 12 / 15 years across sources). The two
+                2026 readings the planner can cite are EV24 (10 years — 2016 or newer in 2026) and
+                Fenix Telematics (12 years, rates checked 8 Nov 2026).
+              </p>
+              <label htmlFor="model-year" className="mt-3 block text-sm">
+                <span className="font-medium">Model year of the car you are buying</span>
+                <input id="model-year"
+                  type="number"
+                  min={2000}
+                  max={CURRENT_YEAR}
+                  className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+                  value={modelYear}
+                  onChange={(e) => setModelYear(Number(e.target.value) || 2025)}
+                />
+              </label>
+              <p
+                className={`mt-3 rounded-lg p-3 text-sm ${
+                  ageCheck.level === 'over'
+                    ? 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-300'
+                    : ageCheck.level === 'at-limit' || ageCheck.level === 'near'
+                      ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+                      : 'bg-page text-secondary'
+                }`}
+              >
+                <strong>{ageCheck.ageYears} years old.</strong> {ageCheck.message}
+              </p>
             </section>
 
             <section className="rounded-xl border border-line bg-card p-4 ">

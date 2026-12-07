@@ -1,5 +1,6 @@
 import {
-  clearanceLabel,
+  clearanceDisagrees,
+  clearanceRange,
   entryPriceNgn,
   filterModels,
   nigeriaPlanningRange,
@@ -7,7 +8,9 @@ import {
   type Powertrain,
   type SelectionCriteria,
 } from '../engine/selection'
-import { fmtNgnM, fmtKm } from '../lib/format'
+import { costPerKmTable } from '../engine/charging'
+import { fmtNgn, fmtNgnM, fmtKm } from '../lib/format'
+import BrandTile from './BrandTile'
 
 export interface SelectorProps {
   models: EvModel[]
@@ -36,42 +39,42 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
       </div>
 
       <div className="grid gap-3 rounded-xl border border-line bg-card p-4 sm:grid-cols-2 lg:grid-cols-3 ">
-        <label className="block text-sm">
+        <label htmlFor="budget-max" className="block text-sm">
           <span className="font-medium">Budget (max, ₦)</span>
-          <input
+          <input id="budget-max"
             type="number"
-            className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
             value={criteria.budgetNgnMax ?? ''}
             placeholder="e.g. 50000000"
             onChange={(e) => set({ budgetNgnMax: e.target.value ? Number(e.target.value) : null })}
         />
         </label>
-        <label className="block text-sm">
+        <label htmlFor="min-range" className="block text-sm">
           <span className="font-medium">Minimum Nigeria planning range (km)</span>
-          <input
+          <input id="min-range"
             type="number"
-            className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
             value={criteria.minNigeriaRangeKm ?? ''}
             placeholder="Min. planning range, e.g. 300"
             onChange={(e) => set({ minNigeriaRangeKm: e.target.value ? Number(e.target.value) : null })}
         />
           <span className="text-xs text-muted">Minimum Nigeria planning range (mixed use)</span>
         </label>
-        <label className="block text-sm">
+        <label htmlFor="min-clearance" className="block text-sm">
           <span className="font-medium">Min. ground clearance (mm)</span>
-          <input
+          <input id="min-clearance"
             type="number"
-            className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
             value={criteria.minClearanceMm ?? ''}
             placeholder="e.g. 160"
             onChange={(e) => set({ minClearanceMm: e.target.value ? Number(e.target.value) : null })}
         />
           <span className="text-xs text-muted">Low cars stay visible, flagged — never silently dropped</span>
         </label>
-        <label className="block text-sm">
+        <label htmlFor="min-seats" className="block text-sm">
           <span className="font-medium">Seats (min)</span>
-          <select
-            className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+          <select id="min-seats"
+            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
             value={criteria.minSeats ?? ''}
             onChange={(e) => set({ minSeats: e.target.value ? Number(e.target.value) : null })}
           >
@@ -80,10 +83,10 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
           <option value="7">7</option>
         </select>
       </label>
-      <label className="block text-sm">
+      <label htmlFor="body-type" className="block text-sm">
         <span className="font-medium">Body type</span>
-        <select
-          className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+        <select id="body-type"
+          className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
           value={criteria.bodyType ?? ''}
           onChange={(e) => set({ bodyType: (e.target.value || null) as SelectionCriteria['bodyType'] })}
         >
@@ -93,10 +96,10 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
             ))}
       </select>
     </label>
-    <label className="block text-sm">
+    <label htmlFor="powertrain" className="block text-sm">
       <span className="font-medium">Powertrain</span>
-      <select
-        className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+      <select id="powertrain"
+        className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
         value={criteria.powertrain ?? 'BEV'}
         onChange={(e) => set({ powertrain: e.target.value as Powertrain | 'any' })}
       >
@@ -105,25 +108,28 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
       <option value="any">Any — ranked separately by type</option>
     </select>
   </label>
-  <label className="flex min-h-11 items-center gap-2 text-sm">
-    <input
+  <label htmlFor="filter-native-english" className="flex min-h-11 items-center gap-2 text-sm">
+    <input id="filter-native-english"
       type="checkbox"
+    className="h-5 w-5 shrink-0"
       checked={criteria.englishNativeOnly ?? false}
       onChange={(e) => set({ englishNativeOnly: e.target.checked })}
   />
     Native English only
   </label>
-  <label className="flex min-h-11 items-center gap-2 text-sm">
-    <input
+  <label htmlFor="filter-show-all" className="flex min-h-11 items-center gap-2 text-sm">
+    <input id="filter-show-all"
       type="checkbox"
+    className="h-5 w-5 shrink-0"
       checked={criteria.showAll ?? false}
       onChange={(e) => set({ showAll: e.target.checked })}
   />
     Show full catalogue (35 cars)
   </label>
-  <label className="flex min-h-11 items-center gap-2 text-sm">
-    <input
+  <label htmlFor="filter-watchlist" className="flex min-h-11 items-center gap-2 text-sm">
+    <input id="filter-watchlist"
       type="checkbox"
+    className="h-5 w-5 shrink-0"
       checked={criteria.includeWatchlist ?? false}
       onChange={(e) => set({ includeWatchlist: e.target.checked })}
   />
@@ -146,20 +152,28 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
   {results.map(({ model, flags }) => {
         const price = entryPriceNgn(model)
         const inCompare = compareIds.includes(model.id)
+        // Running cost per km at this car's own consumption — solar at home
+        // vs public DC, the two prices that decide the business case.
+        const perKm = costPerKmTable(model.consumptionKwhPer100Km ?? 15)
+        const solarPerKm = perKm.find((r) => r.source.startsWith('Solar — marginal'))!.nairaPerKm
+        const dcPerKm = perKm.find((r) => r.source === 'Public DC')!.nairaPerKm
         return (
           <article
             key={model.id}
             className="rounded-xl border border-line bg-card p-4 "
             >
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <h3 className="font-semibold">
-                {model.brand} {model.model} <span className="font-normal text-muted">{model.trim}</span>
-              </h3>
-              <p className="text-xs text-muted">
-                {model.modelYearFrom} · {model.bodyType} · {model.seats} seats · {model.powertrain} ·{' '}
-                {model.drive}
-              </p>
+            <div className="flex items-start gap-3">
+              <BrandTile brand={model.brand} />
+              <div>
+                <h3 className="font-semibold">
+                  {model.brand} {model.model} <span className="font-normal text-muted">{model.trim}</span>
+                </h3>
+                <p className="text-xs text-muted">
+                  {model.modelYearFrom} · {model.bodyType} · {model.seats} seats · {model.powertrain} ·{' '}
+                  {model.drive}
+                </p>
+              </div>
             </div>
             {model.watchlist && (
                 <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900 dark:text-amber-200">
@@ -180,11 +194,13 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
   </div>
   <div>
     <dt className="text-xs text-muted">Clearance</dt>
-  <dd className="font-semibold">{clearanceLabel(model)}</dd>
+  <dd className="font-semibold whitespace-nowrap">{clearanceRange(model)}</dd>
+  {clearanceDisagrees(model) && <span className="block text-xs text-muted">sources disagree</span>}
 </div>
 <div>
   <dt className="text-xs text-muted">Entry price</dt>
-<dd className="font-semibold">{price !== null ? fmtNgnM(price) : 'See calculator'}</dd>
+<dd className="font-semibold">{price !== null ? fmtNgnM(price) : 'Not published'}</dd>
+{price === null && <span className="block text-xs text-muted">Use the landed-cost calculator</span>}
 </div>
 <div>
   <dt className="text-xs text-muted">English</dt>
@@ -197,6 +213,9 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
 <dd className="font-semibold capitalize">{model.confidence.replace('-', ' ')}</dd>
 </div>
 </dl>
+<p className="mt-2 text-xs text-muted">
+  Running cost: {fmtNgn(solarPerKm)}/km on solar at home · {fmtNgn(dcPerKm)}/km on public DC
+</p>
 <p className="mt-2 text-sm text-secondary ">{model.nigeriaVerdict}</p>
 {flags.length > 0 && (
     <ul className="mt-2 space-y-1 text-xs text-amber-800 dark:text-amber-300">
@@ -213,9 +232,10 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
   >
   View car
 </button>
-<label className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-sm ">
-  <input
+<label htmlFor={`compare-${model.id}`} className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-line px-3 text-sm ">
+  <input id={`compare-${model.id}`}
     type="checkbox"
+    className="h-5 w-5 shrink-0"
     checked={inCompare}
     disabled={!inCompare && compareIds.length >= 3}
   onChange={() => onToggleCompare(model.id)}

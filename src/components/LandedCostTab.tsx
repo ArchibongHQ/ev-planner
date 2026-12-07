@@ -24,20 +24,38 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
   const result = useMemo(() => computeLandedCost(input), [input])
   const isG6Example = model.id === 'xpeng-g6-685' && purchaseUsd === 26550 && freightUsd === 1350 && fx === 1384.06
 
+  // Sensitivity, one variable at a time (features G1): only the FX rate
+  // moves; purchase price and freight stay fixed. A 30–55-day transit can
+  // move the naira materially, so the buyer sees how fragile the total is.
+  const sensitivity = useMemo(() => {
+    if (!hasPurchasePrice) return null
+    return ([0.9, 1, 1.1] as const).map((mult) => {
+      const r = computeLandedCost({
+        purchaseUsd,
+        freightUsd,
+        fxUsdNgn: fx * mult,
+      })
+      return { mult, fx: fx * mult, aNgn: r.scenarios[0].landedNgn, bNgn: r.scenarios[1].landedNgn }
+    })
+  }, [hasPurchasePrice, purchaseUsd, freightUsd, fx])
+
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-500/40 dark:bg-amber-950/40">
-        <strong>Duty is not a settled number.</strong> Three regimes are in circulation in public sources
-        (4 Dec 2026). This calculator always shows all three side by side, with no default highlighted.
+        <strong>Duty is not a settled number.</strong> Four readings are in circulation in public sources
+        (4 Dec 2026). The newest, Scenario D (Fenix Telematics, rates checked 8 Nov 2026), states that
+        fully electric cars pay no duty, levy, green tax or VAT — which directly conflicts with Scenario
+        A. This calculator always shows all four side by side, with no default highlighted.
           Verify the stack with Nigeria Customs or a licensed clearing agent before committing money — and
         apply for an IDEC <em>before</em> shipping, or the exemption cannot help you.
       </div>
 
+      <h2 className="font-semibold">1. Car and price</h2>
       <div className="grid gap-3 rounded-xl border border-line bg-card p-4 sm:grid-cols-3 ">
-        <label className="block text-sm">
+        <label htmlFor="landed-car" className="block text-sm">
           <span className="font-medium">Car</span>
-          <select
-            className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+          <select id="landed-car"
+            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
             value={model.id}
             onChange={(e) => {
               const m = models.find((x) => x.id === e.target.value)!
@@ -53,11 +71,11 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
               ))}
         </select>
       </label>
-      <label className="block text-sm">
+      <label htmlFor="purchase-usd" className="block text-sm">
         <span className="font-medium">Purchase price (USD)</span>
-        <input
+        <input id="purchase-usd"
           type="number"
-          className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+          className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
           value={purchaseUsd}
           onChange={(e) => setPurchaseUsd(e.target.value === '' ? '' : Number(e.target.value))}
       />
@@ -65,12 +83,12 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
           {model.chinaPriceUsd !== null ? `China guidance price: ${fmtUsd(model.chinaPriceUsd)}` : 'No China price published for this car — enter your own purchase price above to model it'}
         </span>
       </label>
-      <label className="block text-sm">
+      <label htmlFor="fx-rate" className="block text-sm">
         <span className="font-medium">FX (₦ per $)</span>
-        <input
+        <input id="fx-rate"
           type="number"
           step="0.01"
-          className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
+          className="mt-1 min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2.5 "
           value={fx}
           onChange={(e) => setFx(Number(e.target.value))}
       />
@@ -80,17 +98,18 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
 
     {hasPurchasePrice ? (
       <>
+    <h2 className="font-semibold">2. Freight and insurance</h2>
     <div className="rounded-xl border border-line bg-card p-4 ">
-      <label className="block text-sm font-medium">
+      <label htmlFor="freight-usd" className="block text-sm font-medium">
         Freight (USD): {fmtUsd(freightUsd)}
-        <input
+        <input id="freight-usd"
           type="range"
           min={1100}
           max={6800}
           step={50}
           value={freightUsd}
           onChange={(e) => setFreightUsd(Number(e.target.value))}
-        className="mt-1 w-full"
+        className="mt-1 min-h-11 w-full"
       />
       </label>
       <p className="text-xs text-muted">RoRo $1,100–1,600 · 20 ft container $2,300–3,900 · 40 ft container $3,800–6,800 · 28–45 days at sea.</p>
@@ -106,7 +125,8 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
   )}
 </div>
 
-<div className="grid gap-3 lg:grid-cols-3">
+<h2 className="font-semibold">3. Duty scenarios — all four, no default highlighted</h2>
+<div className="grid gap-3 lg:grid-cols-2">
   {result.scenarios.map((s) => (
         <article key={s.id} className="rounded-xl border border-line bg-card p-4 ">
         <h3 className="font-semibold">
@@ -126,6 +146,37 @@ export default function LandedCostTab({ models, selectedModelId, onSelectModel }
 </article>
 ))}
 </div>
+
+{sensitivity !== null && (
+  <div className="rounded-xl border border-line bg-card p-4 ">
+    <h2 className="font-semibold">4. Sensitivity — what a 10% naira move does</h2>
+    <table className="mt-3 w-full text-sm">
+      <thead>
+        <tr className="border-b text-left text-muted">
+          <th className="py-1">FX (₦ per $)</th>
+          <th className="py-1 text-right">Scenario A landed</th>
+          <th className="py-1 text-right">Scenario B landed</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sensitivity.map((row) => (
+          <tr key={row.mult} className="border-b border-line last:border-0">
+            <td className="py-1.5">
+              ₦{row.fx.toLocaleString('en-NG', { maximumFractionDigits: 2 })}/$
+              {row.mult === 1 ? ' — current' : row.mult < 1 ? ' — naira 10% stronger' : ' — naira 10% weaker'}
+            </td>
+            <td className="py-1.5 text-right font-medium">{fmtNgnM(row.aNgn)}</td>
+            <td className="py-1.5 text-right font-medium">{fmtNgnM(row.bNgn)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p className="mt-2 text-xs text-muted">
+      One variable at a time: only the FX rate moves; purchase price and freight stay fixed.
+      A 30–55-day transit can move the naira materially — the landed total is fragile to it.
+    </p>
+  </div>
+)}
 
 <div className="rounded-xl border border-accent/30 bg-accent-soft p-4 ">
   <h3 className="font-semibold text-ink ">The IDEC swing</h3>

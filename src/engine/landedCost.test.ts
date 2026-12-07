@@ -6,6 +6,7 @@ describe('landed cost — G6 worked example (plan §1.6)', () => {
   const a = r.scenarios.find((s) => s.id === 'A')!
   const b = r.scenarios.find((s) => s.id === 'B')!
   const c = r.scenarios.find((s) => s.id === 'C')!
+  const d = r.scenarios.find((s) => s.id === 'D')!
 
   it('reproduces CIF $28,945', () => {
     expect(r.cifUsd).toBe(28945)
@@ -44,9 +45,17 @@ describe('landed cost — G6 worked example (plan §1.6)', () => {
     expect(weak.scenarios[0].landedUsd).toBeLessThanOrEqual(r.scenarios[0].landedUsd)
   })
 
-  it('returns all three scenarios, never a single number', () => {
-    expect(r.scenarios).toHaveLength(3)
-    expect(r.scenarios.map((s) => s.id)).toEqual(['A', 'B', 'C'])
+  it('Scenario D is the Fenix exemption reading: ETLS + CISS only, near the B low end', () => {
+    expect(d.customsTotalUsd).toBe(145 + 274) // ETLS 0.5% of CIF + CISS 1% of FOB
+    expect(d.landedUsd).toBe(29963)
+    expect(d.landedUsd).toBeGreaterThan(r.scenarioBLowUsd)
+    expect(d.landedUsd).toBeLessThan(b.landedUsd)
+    expect(d.warning).toMatch(/Fenix/)
+  })
+
+  it('returns all four scenarios, never a single number', () => {
+    expect(r.scenarios).toHaveLength(4)
+    expect(r.scenarios.map((s) => s.id)).toEqual(['A', 'B', 'C', 'D'])
   })
 
   it('scales with a different purchase price', () => {
