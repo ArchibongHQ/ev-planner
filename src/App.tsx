@@ -197,7 +197,7 @@ export default function App() {
                     <tbody>
                       {(
                           [
-                            ['Entry price', (m: EvModel) => (entryPriceNgn(m) !== null ? fmtNgnM(entryPriceNgn(m)!) : 'See calculator'), 'min', (m: EvModel) => entryPriceNgn(m), 'Lowest'],
+                            ['Entry price', (m: EvModel) => (entryPriceNgn(m) !== null ? fmtNgnM(entryPriceNgn(m)!) : 'Not published'), 'min', (m: EvModel) => entryPriceNgn(m), 'Lowest'],
                             ['Nigeria range (mixed)', (m: EvModel) => fmtKm(nigeriaPlanningRange(m, 'mixed')), 'max', (m: EvModel) => nigeriaPlanningRange(m, 'mixed'), 'Longest'],
                             ['Battery', (m: EvModel) => `${m.batteryGrossKwh} kWh ${m.batteryChemistry}`, 'max', (m: EvModel) => m.batteryGrossKwh, 'Largest'],
                             ['Clearance', (m: EvModel) => clearanceLabel(m), 'max', (m: EvModel) => m.groundClearanceMinMm, 'Highest'],

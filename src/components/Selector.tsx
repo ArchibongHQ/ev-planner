@@ -1,5 +1,6 @@
 import {
-  clearanceLabel,
+  clearanceDisagrees,
+  clearanceRange,
   entryPriceNgn,
   filterModels,
   nigeriaPlanningRange,
@@ -183,11 +184,13 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
   </div>
   <div>
     <dt className="text-xs text-muted">Clearance</dt>
-  <dd className="font-semibold">{clearanceLabel(model)}</dd>
+  <dd className="font-semibold whitespace-nowrap">{clearanceRange(model)}</dd>
+  {clearanceDisagrees(model) && <span className="block text-xs text-muted">sources disagree</span>}
 </div>
 <div>
   <dt className="text-xs text-muted">Entry price</dt>
-<dd className="font-semibold">{price !== null ? fmtNgnM(price) : 'See calculator'}</dd>
+<dd className="font-semibold">{price !== null ? fmtNgnM(price) : 'Not published'}</dd>
+{price === null && <span className="block text-xs text-muted">Use the landed-cost calculator</span>}
 </div>
 <div>
   <dt className="text-xs text-muted">English</dt>
