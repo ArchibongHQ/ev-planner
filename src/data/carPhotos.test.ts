@@ -1,11 +1,13 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import models from './models.json'
-import { CAR_PHOTOS } from './carPhotos'
+import { CAR_PHOTOS, carPhoto } from './carPhotos'
 
 // Public-dir photos are not part of the module graph, but Vite's
 // import.meta.glob lists them by path, which is enough to prove each
-// mapped file exists. Sizes were verified at authoring time (all under
-// ~150 KB); the glob keys prove presence, not bytes.
+// mapped file exists. Byte size and content are checked below by reading
+// the files directly (this test runs in the node environment).
 const photoFiles = import.meta.glob('../../public/cars/*.jpg', { eager: true })
 
 describe('car photos', () => {
@@ -36,6 +38,23 @@ describe('car photos', () => {
       expect(photo.source.startsWith('https://commons.wikimedia.org/wiki/File:'), `bad source for ${id}`).toBe(true)
       expect(photo.author.length).toBeGreaterThan(0)
       expect(['CC BY 4.0', 'CC BY-SA 4.0', 'CC0']).toContain(photo.licence)
+    }
+  })
+
+  it('every photo file is a bare basename with no path, traversal, or scheme', () => {
+    for (const [id, photo] of Object.entries(CAR_PHOTOS)) {
+      expect(/^[a-z0-9-]+\.jpg$/.test(photo.file), `bad file name for ${id}: ${photo.file}`).toBe(true)
+    }
+    expect(carPhoto('byd-atto3-6048')?.file).toBe('byd-atto3-6048.jpg')
+  })
+
+  it('every shipped file matches its recorded byte size and SHA-256', () => {
+    // A valid-but-wrong JPEG (swapped trim, wrong model) renders silently,
+    // so the map records the exact bytes; a swap or recompression fails here.
+    for (const [id, photo] of Object.entries(CAR_PHOTOS)) {
+      const bytes = readFileSync(new URL(`../../public/cars/${photo.file}`, import.meta.url))
+      expect(bytes.byteLength, `size mismatch for ${id}`).toBe(photo.bytes)
+      expect(createHash('sha256').update(bytes).digest('hex'), `hash mismatch for ${id}`).toBe(photo.sha256)
     }
   })
 })
