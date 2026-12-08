@@ -2,7 +2,7 @@ import { acChargeHours, costPerKmTable, dcChargeHours10To80, effectiveAcKw } fro
 import { clearanceLabel, nigeriaPlanningRange, type EvModel } from '../engine/selection'
 import { softwareScore } from '../engine/software'
 import { fmtHours, fmtKm, fmtNgn, fmtNgnM } from '../lib/format'
-import BrandTile from './BrandTile'
+import CarPhoto from './CarPhoto'
 
 export interface CarDetailProps {
   model: EvModel
@@ -41,8 +41,8 @@ export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetai
       <button type="button" onClick={onBack} className="text-sm font-medium text-link hover:underline ">
         ← Back to the shortlist
       </button>
+      <CarPhoto model={model} className="h-56 w-full" />
       <div className="flex items-start gap-3">
-        <BrandTile brand={model.brand} />
         <div>
           <h2 className="text-lg font-semibold">
             {model.brand} {model.model} {model.trim}

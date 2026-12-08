@@ -10,7 +10,7 @@ import {
 } from '../engine/selection'
 import { costPerKmTable } from '../engine/charging'
 import { fmtNgn, fmtNgnM, fmtKm } from '../lib/format'
-import BrandTile from './BrandTile'
+import CarPhoto from './CarPhoto'
 
 export interface SelectorProps {
   models: EvModel[]
@@ -162,9 +162,9 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
             key={model.id}
             className="rounded-xl border border-line bg-card p-4 "
             >
+          <CarPhoto model={model} className="mb-3 h-44 w-full" />
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-start gap-3">
-              <BrandTile brand={model.brand} />
               <div>
                 <h3 className="font-semibold">
                   {model.brand} {model.model} <span className="font-normal text-muted">{model.trim}</span>

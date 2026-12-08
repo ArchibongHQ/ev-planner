@@ -3,8 +3,8 @@ import { brandInitials } from '../lib/format'
 /**
  * Brand-initial tile — the per-car visual anchor (audit #28).
  * Text monogram only: the first two letters of the brand, in a consistent
- * 44×44 tile. No invented photos, no brand artwork — the cards stay
- * text-only by design, and the tile is what tells them apart at a glance.
+ * 44×44 tile. It is the fallback wherever a car photo is missing or fails
+ * to load (see CarPhoto) — no invented photos, no brand artwork.
  */
 export default function BrandTile({ brand }: { brand: string }) {
   return (
