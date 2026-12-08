@@ -133,7 +133,7 @@ export default function App() {
           </p>
         </div>
         <div className="relative">
-          <nav className="planner-tabs no-print mx-auto max-w-6xl gap-1 px-6 pb-3" aria-label="Sections">
+          <nav className="planner-tabs no-print mx-auto max-w-6xl gap-2 px-6 pb-3" aria-label="Sections">
           {TABS.map((t) => (
                 <button
                   key={t.id}
