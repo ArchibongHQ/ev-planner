@@ -41,7 +41,7 @@ export default function CarDetail({ model, onBack, onUseInCalculator }: CarDetai
       <button type="button" onClick={onBack} className="text-sm font-medium text-link hover:underline ">
         ← Back to the shortlist
       </button>
-      <CarPhoto model={model} className="h-56 w-full" />
+      <CarPhoto model={model} size="detail" />
       <div className="flex items-start gap-3">
         <div>
           <h2 className="text-lg font-semibold">

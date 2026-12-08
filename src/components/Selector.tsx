@@ -162,7 +162,7 @@ export default function Selector({ models, criteria, onCriteria, compareIds, onT
             key={model.id}
             className="rounded-xl border border-line bg-card p-4 "
             >
-          <CarPhoto model={model} className="mb-3 h-44 w-full" />
+          <CarPhoto model={model} size="card" />
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-start gap-3">
               <div>
