@@ -1,6 +1,6 @@
 # EV Planner
 
-Plan an EV end to end in Nigeria: choose the right car, work out the true China-to-Nigeria landed cost under every duty scenario, import it gate by gate, size home and solar charging, and check running cost and payback — including an honest “Don’t buy (yet)”.
+**EV Planner is a web application to help Nigerians considering an imported electric car work out the full landed cost, charging setup and running cost before buying with duty scenarios, gate-by-gate import steps and an honest "don't buy yet" verdict when the numbers fail.**
 
 **Status:** active · version 1.0.0 · one-page web app, mobile-first, light/dark. No account, no tracking; all maths runs on your device. Once loaded, the loaded session works offline; a reload or return visit needs the network (no service worker yet).
 
